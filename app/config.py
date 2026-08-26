@@ -50,6 +50,7 @@ class Config:
     # --- CSRF -------------------------------------------------------------- #
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = None  # tied to session lifetime instead
+    WTF_CSRF_SSL_STRICT = False
     WTF_CSRF_HEADERS = ["X-CSRFToken", "X-CSRF-Token"]
 
     # --- login throttling -------------------------------------------------- #
