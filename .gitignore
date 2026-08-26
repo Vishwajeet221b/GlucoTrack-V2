@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+instance/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+reports/
+*.sqlite3
+*.db
+.DS_Store
+.env
+tests/e2e/screenshots/

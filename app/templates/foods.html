@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block page_id %}foods{% endblock %}
+{% block title %}Food database &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1 data-testid="foods-heading">Food database</h1>
+    <p>{{ library_size }} foods from USDA SR28 and IFCT 2017, plus {{ custom_count }} of your own. Everything is stored locally &mdash; no external nutrition API.</p>
+  </div>
+  <a class="btn" href="{{ url_for('pages.new_food') }}" data-testid="new-food-button">Create a custom food</a>
+</div>
+
+<div class="stack">
+  <section class="card" aria-labelledby="search-title">
+    <div class="card__header">
+      <h2 id="search-title">Search</h2>
+    </div>
+    <form method="get" action="{{ url_for('pages.foods') }}" class="searchbar" data-testid="food-search-page-form">
+      <label class="field">
+        <span class="field__label" for="q">Food name or category</span>
+        <input type="search" id="q" name="q" value="{{ params.q }}" placeholder="dal, roti, paneer, oats…" data-testid="search-input">
+      </label>
+      <label class="field field--narrow">
+        <span class="field__label" for="category">Category</span>
+        <select id="category" name="category" data-testid="category-select">
+          <option value="">All categories</option>
+          {% for category in categories %}
+            <option value="{{ category }}" {% if params.category == category %}selected{% endif %}>{{ category }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field field--narrow">
+        <span class="field__label" for="scope">Source</span>
+        <select id="scope" name="scope" data-testid="scope-select">
+          <option value="all" {% if params.scope == 'all' %}selected{% endif %}>Everything</option>
+          <option value="library" {% if params.scope == 'library' %}selected{% endif %}>Shared library</option>
+          <option value="custom" {% if params.scope == 'custom' %}selected{% endif %}>My custom foods</option>
+        </select>
+      </label>
+      <div class="field">
+        <span class="field__label">&nbsp;</span>
+        <button type="submit" class="btn" data-testid="search-submit">Search</button>
+      </div>
+      {% if params.q or params.category or params.scope != 'all' %}
+        <div class="field">
+          <span class="field__label">&nbsp;</span>
+          <a class="btn btn--secondary" href="{{ url_for('pages.foods') }}" data-testid="clear-search">Clear</a>
+        </div>
+      {% endif %}
+    </form>
+  </section>
+
+  <section class="card card--flush" aria-labelledby="results-title">
+    <div class="card__header" style="padding: var(--space-4) var(--space-4) 0; margin-bottom: var(--space-2)">
+      <h2 id="results-title">Results</h2>
+      <span class="card__hint" data-testid="result-count">
+        {{ result.total }} food{{ '' if result.total == 1 else 's' }} found
+        {%- if result.query %} for “{{ result.query }}”{% endif %}
+      </span>
+    </div>
+
+    {% if result.total == 0 %}
+      <div class="empty" data-testid="foods-empty-state">
+        <p class="empty__title">No foods matched your search</p>
+        {% if params.scope == 'custom' %}
+          <p>You have not created any custom foods yet.</p>
+          <a class="btn btn--sm" href="{{ url_for('pages.new_food') }}">Create your first custom food</a>
+        {% else %}
+          <p>Try a shorter or more general term, clear the category filter, or create a custom food.</p>
+          <div class="btn-row" style="justify-content:center">
+            <a class="btn btn--secondary btn--sm" href="{{ url_for('pages.foods') }}">Clear filters</a>
+            <a class="btn btn--sm" href="{{ url_for('pages.new_food') }}">Create a custom food</a>
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+      <ul class="food-list" data-testid="food-results">
+        {% for food in result['items'] %}
+          <li class="food-item" data-testid="food-row-{{ food.id }}" data-food-id="{{ food.id }}">
+            <div class="food-item__main">
+              <a class="food-item__name" href="{{ url_for('pages.food_detail', food_id=food.id) }}"
+                 data-testid="food-link-{{ food.id }}">{{ food.name }}</a>
+              <div class="food-item__meta">
+                <span class="tag">{{ food.category }}</span>
+                <span>{{ food.serving_description }} = {{ food.serving_size_g | num }} g</span>
+                {% if food.is_custom %}<span class="tag" data-testid="custom-tag">custom</span>{% endif %}
+              </div>
+            </div>
+            <div class="food-item__nums">
+              <span>{{ food.per_serving.calories | num(0) }} kcal</span>
+              <span>{{ food.per_serving.carbs_g | num }} g carbs</span>
+              <span>{{ food.per_serving.protein_g | num }} g protein</span>
+              <span class="card__hint">per serving</span>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if result.total_pages > 1 %}
+        <nav class="pagination" aria-label="Result pages" data-testid="pagination">
+          <span>Page {{ result.page }} of {{ result.total_pages }}</span>
+          <div class="btn-row">
+            {% if result.has_prev %}
+              <a class="btn btn--secondary btn--sm"
+                 href="{{ url_for('pages.foods', q=params.q, category=params.category, scope=params.scope, page=result.page - 1) }}"
+                 data-testid="page-prev">&larr; Previous</a>
+            {% endif %}
+            {% if result.has_next %}
+              <a class="btn btn--secondary btn--sm"
+                 href="{{ url_for('pages.foods', q=params.q, category=params.category, scope=params.scope, page=result.page + 1) }}"
+                 data-testid="page-next">Next &rarr;</a>
+            {% endif %}
+          </div>
+        </nav>
+      {% endif %}
+    {% endif %}
+  </section>
+
+  {% if samples %}
+    <section class="card" aria-labelledby="samples-title">
+      <div class="card__header">
+        <h2 id="samples-title">Try one of these</h2>
+      </div>
+      <div class="btn-row">
+        {% for food in samples %}
+          <a class="btn btn--secondary btn--sm" href="{{ url_for('pages.food_detail', food_id=food.id) }}">{{ food.name }}</a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

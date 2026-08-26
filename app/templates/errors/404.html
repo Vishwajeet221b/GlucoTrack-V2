@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block page_id %}error-404{% endblock %}
+{% block title %}404 &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card error-card" data-testid="error-page" data-status="404">
+  <p class="error-card__code">ERROR 404</p>
+  <h1 data-testid="error-heading">We could not find that page</h1>
+  <p class="error-card__message" data-testid="error-message">{{ message | default("The link may be out of date, or the item may have been deleted.") }}</p>
+  <div class="btn-row error-card__actions">
+    <a class="btn" href="{{ url_for('pages.dashboard') if current_user.is_authenticated else url_for('pages.landing') }}">Go to your dashboard</a>
+    <a class="btn btn--secondary" href="{{ url_for('pages.foods') if current_user.is_authenticated else url_for('auth.login') }}">Browse foods</a>
+  </div>
+</section>
+{% endblock %}

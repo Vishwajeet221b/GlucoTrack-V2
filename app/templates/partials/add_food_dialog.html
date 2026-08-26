@@ -1,0 +1,65 @@
+{#
+  Add-food dialog. Search runs against /api/v1/foods; submitting posts the plain
+  HTML form to /entries so the flow works with or without JavaScript.
+#}
+<dialog class="modal" id="add-food-dialog" data-testid="add-food-dialog" aria-labelledby="add-food-title">
+  <form method="post" action="{{ url_for('pages.create_entry') }}" data-testid="add-food-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+    <div class="modal__head">
+      <h2 id="add-food-title">Add food to <span data-add-meal-label>meal</span></h2>
+      <button type="button" class="btn btn--ghost btn--sm" data-close-dialog aria-label="Close">&times;</button>
+    </div>
+
+    <div class="modal__body">
+      <input type="hidden" name="meal_type" value="breakfast" data-add-meal-input>
+      <input type="hidden" name="log_date" value="{{ selected_date_iso }}" data-add-date-input>
+      <input type="hidden" name="food_id" value="" data-add-food-id required>
+
+      <label class="field">
+        <span class="field__label" for="food-search-input">Search the food database</span>
+        <input type="search" id="food-search-input" data-food-search autocomplete="off"
+               placeholder="Try “dal”, “roti”, “paneer”, “oats”…" data-testid="food-search-input">
+        <span class="field__hint">{{ library_size | default(0) }} foods from USDA SR28 and IFCT 2017, plus your own custom foods.</span>
+      </label>
+
+      <ul class="search-results" data-food-results data-testid="food-search-results"></ul>
+
+      <div data-selected-food hidden>
+        <div class="preview-box" data-testid="add-food-selected">
+          <strong data-selected-name></strong>
+          <div class="card__hint" data-selected-meta></div>
+        </div>
+
+        <div class="form-grid" style="margin-top: var(--space-4)">
+          <label class="field">
+            <span class="field__label" for="add-quantity">Quantity</span>
+            <input type="number" id="add-quantity" name="quantity" value="1" step="0.1" min="0.1"
+                   data-add-quantity data-testid="add-quantity" required>
+          </label>
+          <label class="field">
+            <span class="field__label" for="add-unit">Unit</span>
+            <select id="add-unit" name="unit" data-add-unit data-testid="add-unit">
+              <option value="serving">servings</option>
+              <option value="g">grams</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="preview-box" data-add-preview data-testid="add-food-preview" hidden>
+          <strong>This will add</strong>
+          <div class="preview-box__grid" data-preview-grid></div>
+        </div>
+
+        <label class="field">
+          <span class="field__label" for="add-note">Note (optional)</span>
+          <input type="text" id="add-note" name="note" maxlength="200" data-testid="add-note">
+        </label>
+      </div>
+    </div>
+
+    <div class="modal__foot">
+      <button type="button" class="btn btn--secondary" data-close-dialog>Cancel</button>
+      <button type="submit" class="btn" data-add-submit data-testid="add-food-submit" disabled>Add to log</button>
+    </div>
+  </form>
+</dialog>

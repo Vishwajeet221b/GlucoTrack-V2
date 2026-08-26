@@ -1,0 +1,10 @@
+# Test and development dependencies (installs the runtime set too)
+-r requirements.txt
+
+pytest==9.1.1
+pytest-cov==7.1.0
+selenium==4.47.0
+
+# Supplies a chromedriver binary that matches the installed Chrome/Chromium.
+# Pin the major version to your browser's major version, e.g. for Chrome 141:
+chromedriver-py==141.0.7390.65

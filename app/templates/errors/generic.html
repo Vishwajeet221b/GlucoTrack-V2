@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block page_id %}error-generic{% endblock %}
+{% block title %}Error &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card error-card" data-testid="error-page"
+         data-status="{{ status_code | default(500) }}">
+  <p class="error-card__code">ERROR {{ status_code | default(500) }}</p>
+  <h1 data-testid="error-heading">That did not work</h1>
+  <p class="error-card__message" data-testid="error-message">{{ message | default("An unexpected error occurred.") }}</p>
+  <a class="btn" href="{{ url_for('pages.landing') }}">Back to the start</a>
+</section>
+{% endblock %}

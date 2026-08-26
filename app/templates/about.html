@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block page_id %}about{% endblock %}
+{% block title %}How the numbers are calculated &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1>How the numbers are calculated</h1>
+    <p>Every figure in GlucoTrack comes from a documented rule. Nothing is estimated by a model.</p>
+  </div>
+</div>
+
+<div class="stack">
+  <section class="card">
+    <h2>Serving arithmetic</h2>
+    <p>
+      Every food stores nutrition <strong>per 100 g of edible portion</strong>, and every food has a
+      serving size in grams. A logged entry is a quantity plus a unit:
+    </p>
+    <pre style="overflow-x:auto"><code>grams   = quantity                        (unit = grams)
+grams   = quantity × serving_size_g       (unit = servings)
+nutrient = per_100g_value × grams / 100</code></pre>
+    <p class="card__hint">
+      Quantities are limited to 0.1&ndash;5000 g, or 0.1&ndash;50 servings, and a serving that resolves to
+      more than 5000 g is rejected.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Daily carbohydrate budget</h2>
+    <p>
+      Your carbohydrate goal is the budget. Consumed carbohydrate is the sum of every entry on that
+      date. The percentage used is <code>consumed / target × 100</code>, rounded to one decimal, and the
+      status band is read from that rounded percentage:
+    </p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Percent used</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>0 to 70</td><td>Comfortable</td></tr>
+          <tr><td>above 70 to 90</td><td>On track</td></tr>
+          <tr><td>above 90 to 100</td><td>Near limit</td></tr>
+          <tr><td>above 100</td><td>Over budget</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="card__hint" style="margin-top: var(--space-3)">
+      Remaining grams never go below zero; an overshoot is reported separately as “over by”.
+      Net carbohydrate is total carbohydrate minus dietary fibre.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Meal Balance Score</h2>
+    <p>
+      Five components, 20 points each, all measured <strong>per 100 kcal</strong> so that portion size
+      does not change the score. Points ramp linearly between the two reference values.
+    </p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>Component</th><th>Measure</th><th class="num">Full 20 points</th><th class="num">0 points</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Protein adequacy</td><td>g protein per 100 kcal</td><td class="num">&ge; {{ scoring.PROTEIN_PER_100KCAL_FULL }}</td><td class="num">{{ scoring.PROTEIN_PER_100KCAL_ZERO }}</td></tr>
+          <tr><td>Fibre adequacy</td><td>g fibre per 100 kcal</td><td class="num">&ge; {{ scoring.FIBER_PER_100KCAL_FULL }}</td><td class="num">{{ scoring.FIBER_PER_100KCAL_ZERO }}</td></tr>
+          <tr><td>Carbohydrate share</td><td>% of energy from carbohydrate</td><td class="num">{{ scoring.CARB_SHARE_IDEAL_LOW }}&ndash;{{ scoring.CARB_SHARE_IDEAL_HIGH }}</td><td class="num">&le; {{ scoring.CARB_SHARE_ZERO_LOW }} or &ge; {{ scoring.CARB_SHARE_ZERO_HIGH }}</td></tr>
+          <tr><td>Sugar restraint</td><td>g sugar per 100 kcal</td><td class="num">&le; {{ scoring.SUGAR_PER_100KCAL_FULL }}</td><td class="num">&ge; {{ scoring.SUGAR_PER_100KCAL_ZERO }}</td></tr>
+          <tr><td>Sodium restraint</td><td>mg sodium per 100 kcal</td><td class="num">&le; {{ scoring.SODIUM_PER_100KCAL_FULL }}</td><td class="num">&ge; {{ scoring.SODIUM_PER_100KCAL_ZERO }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top: var(--space-3)">Grades: 85+ Excellent, 70&ndash;84 Good, 55&ndash;69 Fair, 40&ndash;54 Limited, below 40 Poor.
+      A meal with less than {{ scoring.MIN_SCORABLE_CALORIES | int }} kcal is not scored at all, because the per-100-kcal
+      densities stop being meaningful.</p>
+  </section>
+
+  <section class="card">
+    <h2>Recommended goals</h2>
+    <p>
+      Resting metabolic rate uses the Mifflin-St Jeor equation, multiplied by a standard activity factor
+      to get daily energy expenditure, then adjusted by &minus;15% to lose weight or +10% to gain.
+      Macronutrients are split 45% carbohydrate, 20% protein, 35% fat; fibre is 14 g per 1000 kcal;
+      free sugars are capped at 10% of energy; sodium is capped at 2000 mg.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Where the food data comes from</h2>
+    <p>
+      The local database holds {{ library_size }} foods compiled from two published sources:
+      the <strong>USDA National Nutrient Database for Standard Reference, Release 28</strong> and the
+      <strong>Indian Food Composition Tables 2017</strong>. Indian composite dishes are derived from
+      standard recipes whose ingredients are themselves rows in those tables, and every food records
+      the source record it came from on its detail page.
+    </p>
+    <p class="card__hint" style="margin:0">
+      Carbohydrate is stored as <em>total</em> carbohydrate including fibre, the convention used on
+      nutrition labels. IFCT publishes available carbohydrate separately, so fibre is added back when
+      that source is imported.
+    </p>
+  </section>
+</div>
+{% endblock %}

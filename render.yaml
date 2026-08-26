@@ -1,0 +1,35 @@
+# Render Blueprint - optional infra-as-code alternative to configuring the
+# service by hand in the dashboard. Commit this file, then in Render:
+# New -> Blueprint -> select this repo. Everything below is created for you.
+#
+# This uses the SQLite + persistent disk approach (see docs/DEPLOYMENT.md),
+# which needs a paid "starter" instance because Render disks are not
+# available on the free instance type. To use free-tier Postgres instead,
+# delete the `disk:` block and the two db-path env vars below, add a
+# `databases:` section, and point GLUCOTRACK_DATABASE_URI at its connection
+# string - see docs/DEPLOYMENT.md for the exact steps.
+
+services:
+  - type: web
+    name: glucotrack
+    runtime: python
+    plan: starter
+    region: oregon
+    buildCommand: "pip install -r requirements.txt && python manage.py bootstrap"
+    startCommand: "gunicorn --workers 2 --threads 4 --timeout 30 --bind 0.0.0.0:$PORT wsgi:app"
+    healthCheckPath: /about
+    disk:
+      name: glucotrack-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: GLUCOTRACK_CONFIG
+        value: production
+      - key: GLUCOTRACK_DATABASE_URI
+        value: sqlite:////var/data/glucotrack.sqlite3
+      - key: GLUCOTRACK_COOKIE_SECURE
+        value: "true"
+      - key: GLUCOTRACK_SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.11.15

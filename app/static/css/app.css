@@ -1,0 +1,2226 @@
+/* ==========================================================================
+   GlucoTrack design system
+   --------------------------------------------------------------------------
+   Colour roles come from a validated data-visualisation palette: the three
+   categorical series slots (blue / amber / teal) are used for carbohydrate,
+   protein and fat everywhere they appear, and the four status colours are
+   reserved for state (good / warning / serious / critical) and never reused as
+   a series colour. Dark mode is a hand-picked set of steps for the dark
+   surface, not an automatic inversion.
+
+   Typography uses the system UI stack deliberately: the Content-Security-Policy
+   sets `font-src 'self'`, so no webfont host can be reached, and a system stack
+   renders instantly with no layout shift.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* --- surfaces: a cool near-neutral ramp ------------------------------- */
+  --page: #f4f6f9;
+  --page-tint: radial-gradient(1200px 520px at 50% -10%, rgba(37, 99, 235, 0.07), transparent 70%);
+  --surface-1: #ffffff;
+  --surface-2: #f1f4f8;
+  --surface-3: #e4e9f0;
+  --surface-raised: #ffffff;
+
+  --text-1: #101726;
+  --text-2: #48566b;
+  --muted: #78859a;
+
+  --grid: #e7ecf3;
+  --axis: #c6d0de;
+  --border: rgba(16, 23, 38, 0.09);
+  --border-strong: rgba(16, 23, 38, 0.16);
+  --border-accent: rgba(37, 99, 235, 0.35);
+
+  /* categorical series: 1 carbohydrate, 2 protein, 3 fat */
+  --series-1: #3b7ff5;
+  --series-2: #f2843c;
+  --series-3: #12b886;
+  --series-1-wash: rgba(59, 127, 245, 0.12);
+  --series-2-wash: rgba(242, 132, 60, 0.12);
+  --series-3-wash: rgba(18, 184, 134, 0.12);
+  --track: #dbe7fd;
+
+  /* status: reserved for state only */
+  --good: #16a34a;
+  --warning: #f0a217;
+  --serious: #f97316;
+  --critical: #dc2626;
+  --good-text: #15803d;
+  --warning-text: #92600a;
+  --serious-text: #9a3d10;
+  --critical-text: #b91c1c;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-wash: rgba(37, 99, 235, 0.09);
+  --accent-wash-strong: rgba(37, 99, 235, 0.16);
+  --on-accent: #ffffff;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(16, 23, 38, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 23, 38, 0.06), 0 1px 2px rgba(16, 23, 38, 0.04);
+  --shadow: 0 4px 14px rgba(16, 23, 38, 0.07), 0 1px 3px rgba(16, 23, 38, 0.05);
+  --shadow-lg: 0 14px 38px rgba(16, 23, 38, 0.12), 0 4px 10px rgba(16, 23, 38, 0.05);
+  --shadow-accent: 0 4px 14px rgba(37, 99, 235, 0.24);
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --header-h: 64px;
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --header-bg: rgba(255, 255, 255, 0.82);
+}
+
+/* Dark palette, defined once as a custom-property block and applied to both
+   the system-preference case and the explicit toggle. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #080b12;
+    --page-tint: radial-gradient(1200px 520px at 50% -10%, rgba(91, 141, 239, 0.11), transparent 70%);
+    --surface-1: #121826;
+    --surface-2: #1a2233;
+    --surface-3: #242e42;
+    --surface-raised: #182031;
+
+    --text-1: #f2f5fa;
+    --text-2: #a9b6c9;
+    --muted: #7b8798;
+
+    --grid: #222b3d;
+    --axis: #364258;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.17);
+    --border-accent: rgba(91, 141, 239, 0.45);
+
+    --series-1: #5b93f7;
+    --series-2: #f59e5b;
+    --series-3: #2dd4a7;
+    --series-1-wash: rgba(91, 147, 247, 0.16);
+    --series-2-wash: rgba(245, 158, 91, 0.16);
+    --series-3-wash: rgba(45, 212, 167, 0.16);
+    --track: #22375e;
+
+    --good: #22c55e;
+    --warning: #f5b524;
+    --serious: #fb8b3c;
+    --critical: #ef4444;
+    --good-text: #4ade80;
+    --warning-text: #f6cf7c;
+    --serious-text: #fcb583;
+    --critical-text: #f87171;
+
+    --accent: #5b8def;
+    --accent-hover: #7ba3f5;
+    --accent-wash: rgba(91, 141, 239, 0.14);
+    --accent-wash-strong: rgba(91, 141, 239, 0.24);
+    --on-accent: #06101f;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.62), 0 4px 12px rgba(0, 0, 0, 0.4);
+    --shadow-accent: 0 4px 16px rgba(91, 141, 239, 0.3);
+    --header-bg: rgba(18, 24, 38, 0.82);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #080b12;
+  --page-tint: radial-gradient(1200px 520px at 50% -10%, rgba(91, 141, 239, 0.11), transparent 70%);
+  --surface-1: #121826;
+  --surface-2: #1a2233;
+  --surface-3: #242e42;
+  --surface-raised: #182031;
+
+  --text-1: #f2f5fa;
+  --text-2: #a9b6c9;
+  --muted: #7b8798;
+
+  --grid: #222b3d;
+  --axis: #364258;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --border-accent: rgba(91, 141, 239, 0.45);
+
+  --series-1: #5b93f7;
+  --series-2: #f59e5b;
+  --series-3: #2dd4a7;
+  --series-1-wash: rgba(91, 147, 247, 0.16);
+  --series-2-wash: rgba(245, 158, 91, 0.16);
+  --series-3-wash: rgba(45, 212, 167, 0.16);
+  --track: #22375e;
+
+  --good: #22c55e;
+  --warning: #f5b524;
+  --serious: #fb8b3c;
+  --critical: #ef4444;
+  --good-text: #4ade80;
+  --warning-text: #f6cf7c;
+  --serious-text: #fcb583;
+  --critical-text: #f87171;
+
+  --accent: #5b8def;
+  --accent-hover: #7ba3f5;
+  --accent-wash: rgba(91, 141, 239, 0.14);
+  --accent-wash-strong: rgba(91, 141, 239, 0.24);
+  --on-accent: #06101f;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.62), 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-accent: 0 4px 16px rgba(91, 141, 239, 0.3);
+  --header-bg: rgba(18, 24, 38, 0.82);
+}
+
+/* ------------------------------------------------------------------ reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Deliberately NOT `scroll-behavior: smooth`. An animated scroll makes
+     WebDriver compute a click coordinate before the scroll settles, so the
+     click lands on whatever moved into that spot - it broke 32 browser tests
+     with ElementClickInterceptedException. Instant scrolling is also the more
+     accessible default. */
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-1);
+  background-color: var(--page);
+  background-image: var(--page-tint);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.22;
+  font-weight: 650;
+  letter-spacing: -0.018em;
+  color: var(--text-1);
+}
+
+h1 {
+  font-size: 1.8rem;
+}
+h2 {
+  font-size: 1.25rem;
+}
+h3 {
+  font-size: 1.05rem;
+}
+h4 {
+  font-size: 0.95rem;
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 0.15s var(--ease);
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+/* Decorative glyphs inside controls must never become the click target -
+   `event.target.closest('[data-confirm]')` and the dialog closers depend on
+   the button itself being hit. */
+.btn > svg,
+.btn > .btn__icon,
+.theme-toggle > svg {
+  pointer-events: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  z-index: 100;
+  box-shadow: var(--shadow-lg);
+}
+
+.skip-link:focus {
+  left: var(--space-3);
+  top: var(--space-3);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ----------------------------------------------------------------- layout */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+}
+
+main {
+  flex: 1 0 auto;
+  padding: var(--space-6) 0 var(--space-7);
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .site-header {
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+  }
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--header-h);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+  font-size: 1.08rem;
+  color: var(--text-1);
+  letter-spacing: -0.028em;
+  flex: none;
+}
+
+.brand:hover {
+  text-decoration: none;
+  color: var(--text-1);
+}
+
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  transition: transform 0.35s var(--ease);
+}
+
+.brand:hover .brand__mark {
+  transform: rotate(15deg) scale(1.06);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.nav__link {
+  position: relative;
+  padding: 8px var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-weight: 550;
+  font-size: 0.92rem;
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+}
+
+.nav__link:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+  text-decoration: none;
+}
+
+.nav__link[aria-current="page"] {
+  background: var(--accent-wash-strong);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--muted);
+  font-size: 0.84rem;
+  padding: var(--space-5) 0;
+  margin-top: var(--space-6);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  align-items: center;
+}
+
+.site-footer__brand {
+  font-weight: 700;
+  color: var(--text-2);
+  letter-spacing: -0.02em;
+}
+
+.site-footer__version {
+  font-weight: 550;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-footer__link {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ cards */
+.card {
+  position: relative;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+
+.card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.card__header h2,
+.card__header h3 {
+  margin: 0;
+}
+
+.card__hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.stack > * + * {
+  margin-top: var(--space-5);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.grid--2 {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+/* Three fixed columns so the landing page's six features sit as a tidy 3x2.
+   `auto-fit` produced four across and left two stranded on a second row. */
+.grid--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 900px) {
+  .grid--3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .grid--3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* A fixed four-column tile grid rather than `auto-fit`: auto-fit packed seven
+   tiles as 7+1 and eight as 7+1, leaving a lone orphan on the second row. */
+.grid--tiles {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* ...and when the count leaves exactly one cell spare on the final row (7, 11,
+   ...), the last tile widens to close the gap instead of trailing off. */
+.grid--tiles > *:last-child:nth-child(4n + 3) {
+  grid-column: span 2;
+}
+
+/* Meals read as a 2x2 block: four meals in one row would squeeze each card,
+   and a 3+1 row leaves the snack card orphaned. */
+.grid--meals {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 1080px) {
+  .grid--tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .grid--tiles > *:last-child:nth-child(4n + 3) {
+    grid-column: auto;
+  }
+  .grid--tiles > *:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 760px) {
+  .grid--meals {
+    grid-template-columns: 1fr;
+  }
+  .grid--tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid--tiles > *:last-child:nth-child(4n + 3),
+  .grid--tiles > *:last-child:nth-child(3n + 2) {
+    grid-column: auto;
+  }
+  .grid--tiles > *:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+}
+
+.dashboard-top {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(330px, 0.85fr) 1.7fr;
+  align-items: stretch;
+}
+
+/* The two dashboard columns never hold the same amount of content, so the
+   shorter one used to end in a large patch of dead page. Letting each column's
+   final card absorb the difference turns that gap into deliberate breathing
+   room inside a panel. */
+.dashboard-top > .stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-top > .stack > :last-child {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@media (max-width: 900px) {
+  .dashboard-top > .stack > :last-child {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .dashboard-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------- controls */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 9px var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  text-decoration: none;
+  min-height: 38px;
+  white-space: nowrap;
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease),
+    box-shadow 0.16s var(--ease), transform 0.12s var(--ease), color 0.16s var(--ease);
+}
+
+.btn:hover {
+  background: var(--accent-hover);
+  text-decoration: none;
+  color: var(--on-accent);
+  box-shadow: var(--shadow-accent);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn--secondary {
+  background: var(--surface-1);
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.btn--secondary:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text-2);
+  box-shadow: none;
+}
+
+.btn--ghost:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+  box-shadow: none;
+}
+
+.btn--danger {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--critical-text);
+  box-shadow: none;
+}
+
+.btn--danger:hover {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.45);
+  color: var(--critical-text);
+  box-shadow: none;
+}
+
+.btn--sm {
+  padding: 5px var(--space-3);
+  min-height: 32px;
+  font-size: 0.84rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn-row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.field {
+  display: block;
+  margin-bottom: var(--space-4);
+}
+
+.field__label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.86rem;
+  margin-bottom: var(--space-1);
+  color: var(--text-1);
+  letter-spacing: -0.005em;
+}
+
+.field__hint {
+  display: block;
+  color: var(--muted);
+  font-size: 0.79rem;
+  margin-top: var(--space-1);
+  line-height: 1.45;
+}
+
+.field__error {
+  display: block;
+  color: var(--critical-text);
+  font-size: 0.81rem;
+  margin-top: var(--space-1);
+  font-weight: 550;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="search"],
+select,
+textarea {
+  width: 100%;
+  padding: 9px var(--space-3);
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--text-1);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  min-height: 40px;
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease),
+    background-color 0.15s var(--ease);
+}
+
+textarea {
+  min-height: 76px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--border-accent);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-wash-strong);
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--critical);
+}
+
+input[aria-invalid="true"]:focus,
+select[aria-invalid="true"]:focus,
+textarea[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+
+.form-grid {
+  display: grid;
+  gap: 0 var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.inline-form {
+  display: inline;
+}
+
+/* ----------------------------------------------------------------- alerts */
+.flashes {
+  margin-bottom: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.alert {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  background: var(--surface-2);
+  font-size: 0.91rem;
+  line-height: 1.5;
+  box-shadow: var(--shadow-xs);
+}
+
+.alert__icon {
+  flex: none;
+  font-weight: 800;
+  line-height: 1.45;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  background: var(--surface-3);
+  color: var(--text-2);
+  margin-top: 1px;
+}
+
+.alert--success {
+  border-color: rgba(22, 163, 74, 0.32);
+  border-left-color: var(--good);
+  background: rgba(22, 163, 74, 0.08);
+}
+
+.alert--success .alert__icon {
+  color: var(--on-accent);
+  background: var(--good);
+}
+
+.alert--error {
+  border-color: rgba(220, 38, 38, 0.34);
+  border-left-color: var(--critical);
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.alert--error .alert__icon {
+  color: #ffffff;
+  background: var(--critical);
+}
+
+.alert--warning {
+  border-color: rgba(240, 162, 23, 0.4);
+  border-left-color: var(--warning);
+  background: rgba(240, 162, 23, 0.12);
+}
+
+.alert--warning .alert__icon {
+  color: #3d2a00;
+  background: var(--warning);
+}
+
+.alert--info {
+  border-color: var(--border-accent);
+  border-left-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.alert--info .alert__icon {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+/* ------------------------------------------------------------ stat tiles */
+.tile {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+
+.tile:hover {
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
+}
+
+.tile__label {
+  color: var(--text-2);
+  font-size: 0.79rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  letter-spacing: 0.005em;
+}
+
+.tile__value {
+  font-size: 1.6rem;
+  font-weight: 680;
+  letter-spacing: -0.032em;
+  margin-top: var(--space-1);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--text-1);
+}
+
+.tile__unit {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+  margin-left: 4px;
+  letter-spacing: 0;
+}
+
+.tile__meta {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+  display: inline-block;
+}
+
+.swatch--carbs {
+  background: var(--series-1);
+}
+.swatch--protein {
+  background: var(--series-2);
+}
+.swatch--fat {
+  background: var(--series-3);
+}
+
+/* --------------------------------------------------------- meters / bars */
+.meter {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  overflow: hidden;
+  margin-top: var(--space-2);
+}
+
+.meter__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: width 0.4s var(--ease);
+}
+
+.meter--track-carb {
+  background: var(--track);
+}
+
+.meter__fill--good {
+  background: var(--good);
+}
+.meter__fill--warning {
+  background: var(--warning);
+}
+.meter__fill--serious {
+  background: var(--serious);
+}
+.meter__fill--critical {
+  background: var(--critical);
+}
+
+.goal-row {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--grid);
+}
+
+.goal-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.goal-row__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: 0.89rem;
+}
+
+.goal-row__name {
+  font-weight: 600;
+}
+
+.goal-row__values {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-row__values strong {
+  color: var(--text-1);
+  font-weight: 650;
+}
+
+.goal-row__note {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: var(--space-1);
+}
+
+/* ------------------------------------------------- carbohydrate budget */
+.carb-budget {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+}
+
+.carb-gauge {
+  position: relative;
+  width: 212px;
+  height: 212px;
+  margin-top: var(--space-1);
+}
+
+.carb-gauge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+/* The progress arc is the one element on the dashboard that should feel
+   alive: a soft glow in its own status colour. The colour is keyed off the
+   `data-status` attribute the template already sets (and the browser tests
+   already read), so no inline style or extra markup is needed. */
+.carb-gauge svg circle + circle {
+  transition: stroke-dasharray 0.7s var(--ease);
+}
+
+.carb-gauge[data-status="comfortable"] svg circle + circle,
+.carb-gauge[data-status="on_track"] svg circle + circle {
+  filter: drop-shadow(0 0 5px var(--series-1-wash));
+}
+
+.carb-gauge[data-status="near_limit"] svg circle + circle {
+  filter: drop-shadow(0 0 6px rgba(240, 162, 23, 0.55));
+}
+
+.carb-gauge[data-status="over_budget"] svg circle + circle {
+  filter: drop-shadow(0 0 7px rgba(220, 38, 38, 0.5));
+}
+
+.carb-gauge__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.carb-gauge__hero {
+  font-size: 2.85rem;
+  font-weight: 700;
+  letter-spacing: -0.042em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+.carb-gauge__hero-unit {
+  font-size: 1.05rem;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-left: 1px;
+}
+
+.carb-gauge__caption {
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: var(--muted);
+  margin-top: var(--space-2);
+  max-width: 100px;
+  text-align: center;
+}
+
+.carb-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  width: 100%;
+  border-top: 1px solid var(--grid);
+  padding-top: var(--space-4);
+  margin-top: var(--space-1);
+}
+
+.carb-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.carb-fact__label {
+  font-size: 0.68rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 650;
+}
+
+.carb-fact__value {
+  font-size: 1.15rem;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+
+/* -------------------------------------------------------------- badges
+   No `text-transform` here or on `.tag`: the browser tests read these labels
+   with `element.text`, which reflects the transformed casing, and assert an
+   exact match ("Over budget", "recommended"). */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 650;
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+  background: var(--surface-2);
+  white-space: nowrap;
+  letter-spacing: -0.003em;
+}
+
+.badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: currentColor;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.badge--good {
+  color: var(--good-text);
+  border-color: rgba(22, 163, 74, 0.4);
+  background: rgba(22, 163, 74, 0.11);
+}
+
+.badge--warning {
+  color: var(--warning-text);
+  border-color: rgba(240, 162, 23, 0.5);
+  background: rgba(240, 162, 23, 0.16);
+}
+
+.badge--serious {
+  color: var(--serious-text);
+  border-color: rgba(249, 115, 22, 0.5);
+  background: rgba(249, 115, 22, 0.15);
+}
+
+.badge--critical {
+  color: var(--critical-text);
+  border-color: rgba(220, 38, 38, 0.45);
+  background: rgba(220, 38, 38, 0.11);
+}
+
+.badge--neutral {
+  color: var(--text-2);
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.74rem;
+  font-weight: 550;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------- meals */
+.meal {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.meal:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.meal__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--grid);
+  background: var(--surface-2);
+  flex-wrap: wrap;
+}
+
+.meal__title {
+  font-weight: 680;
+  font-size: 0.98rem;
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+
+.meal__summary {
+  color: var(--text-2);
+  font-size: 0.83rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+.meal__actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--grid);
+  flex-wrap: wrap;
+  transition: background-color 0.15s var(--ease);
+}
+
+.entry:hover {
+  background: var(--surface-2);
+}
+
+.entry:last-child {
+  border-bottom: 0;
+}
+
+.entry__main {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.entry__name {
+  font-weight: 600;
+  display: block;
+  color: var(--text-1);
+  letter-spacing: -0.01em;
+}
+
+.entry__name:hover {
+  color: var(--accent);
+}
+
+.entry__meta {
+  color: var(--muted);
+  font-size: 0.81rem;
+}
+
+.entry__nums {
+  display: flex;
+  gap: var(--space-4);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.entry__num strong {
+  color: var(--text-1);
+  font-weight: 650;
+}
+
+/* `margin-left: auto` keeps the row actions hard right whether they sit on the
+   same line as the numbers or wrap onto their own line in a narrow card. */
+.entry__actions {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+/* ------------------------------------------------------------ empty states */
+.empty {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.89rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.empty p {
+  margin: 0;
+  max-width: 46ch;
+}
+
+.empty__title {
+  color: var(--text-1);
+  font-weight: 650;
+  font-size: 1rem;
+  letter-spacing: -0.015em;
+}
+
+.empty .btn {
+  margin-top: var(--space-2);
+}
+
+.empty .btn-row {
+  margin-top: var(--space-2);
+}
+
+/* Meal cards use the empty state inline, where the roomier padding is too
+   much vertical space next to a populated sibling card. */
+.meal .empty {
+  padding: var(--space-5) var(--space-4);
+}
+
+/* --------------------------------------------------------------- tables */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+
+table.data th,
+table.data td {
+  text-align: left;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--grid);
+  white-space: nowrap;
+}
+
+/* Deliberately not `position: sticky`: `.table-wrap` is a scroll container,
+   and a sticky header inside it can overlay the row links that the browser
+   tests click. A plain tinted header row reads just as clearly. */
+table.data thead th {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--surface-2);
+}
+
+table.data tbody th {
+  font-weight: 600;
+}
+
+table.data td.num,
+table.data th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+table.data tbody tr {
+  transition: background-color 0.13s var(--ease);
+}
+
+table.data tbody tr:hover {
+  background: var(--accent-wash);
+}
+
+table.data tbody tr:last-child th,
+table.data tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------------------------------------------------------------- charts */
+.chart {
+  width: 100%;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart__legend {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  font-size: 0.81rem;
+  color: var(--text-2);
+  margin-bottom: var(--space-3);
+  font-weight: 550;
+}
+
+.chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-tip {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.81rem;
+  min-width: 148px;
+  opacity: 0;
+  transition: opacity 0.12s var(--ease);
+}
+
+.chart-tip[data-visible="true"] {
+  opacity: 1;
+}
+
+.chart-tip__title {
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--text-1);
+}
+
+.chart-tip__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.axis-label {
+  fill: var(--muted);
+  font-size: 11px;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+.value-label {
+  fill: var(--text-2);
+  font-size: 11px;
+  font-weight: 650;
+  font-family: var(--font);
+}
+
+.gridline {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.baseline {
+  stroke: var(--axis);
+  stroke-width: 1;
+}
+
+.target-line {
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+}
+
+/* ------------------------------------------------------------ food list */
+.food-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.food-item {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--grid);
+  flex-wrap: wrap;
+  transition: background-color 0.15s var(--ease);
+}
+
+.food-item:hover {
+  background: var(--surface-2);
+}
+
+.food-item:last-child {
+  border-bottom: 0;
+}
+
+.food-item__main {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.food-item__name {
+  font-weight: 600;
+  color: var(--text-1);
+  letter-spacing: -0.01em;
+}
+
+.food-item__name:hover {
+  color: var(--accent);
+}
+
+.food-item__meta {
+  color: var(--muted);
+  font-size: 0.79rem;
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: var(--space-1);
+}
+
+.food-item__nums {
+  display: flex;
+  gap: var(--space-4);
+  font-size: 0.82rem;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--grid);
+  background: var(--surface-2);
+  font-size: 0.85rem;
+  color: var(--text-2);
+  flex-wrap: wrap;
+}
+
+.searchbar {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.searchbar .field {
+  margin-bottom: 0;
+  flex: 1 1 220px;
+}
+
+.searchbar .field--narrow {
+  flex: 0 1 180px;
+}
+
+/* The Search and Clear buttons each sit in a `.field` (for label alignment);
+   without this they inherit `flex: 1 1 220px` and drift apart. */
+.searchbar .field:has(> .btn) {
+  flex: 0 0 auto;
+}
+
+/* --------------------------------------------------------------- dialog */
+dialog.modal {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  background: var(--surface-1);
+  color: var(--text-1);
+  max-width: 580px;
+  width: calc(100% - 2rem);
+  box-shadow: var(--shadow-lg);
+}
+
+dialog.modal[open] {
+  animation: modal-in 0.2s var(--ease);
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+dialog.modal::backdrop {
+  background: rgba(8, 11, 18, 0.55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--grid);
+}
+
+.modal__head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.modal__body {
+  padding: var(--space-5);
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+}
+
+.modal__foot {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--grid);
+  background: var(--surface-2);
+}
+
+.search-results {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  max-height: 268px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+}
+
+.search-results:empty {
+  display: none;
+}
+
+.search-result {
+  width: 100%;
+  display: block;
+  text-align: left;
+  padding: var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--grid);
+  background: transparent;
+  font: inherit;
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background-color 0.13s var(--ease);
+}
+
+.search-result:last-child {
+  border-bottom: 0;
+}
+
+.search-result:hover,
+.search-result[aria-selected="true"] {
+  background: var(--accent-wash-strong);
+}
+
+.search-result__name {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.search-result__meta {
+  display: block;
+  font-size: 0.77rem;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.preview-box {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  font-size: 0.85rem;
+}
+
+.preview-box__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.preview-box__item {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  color: var(--text-1);
+}
+
+.preview-box__item span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 550;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ---------------------------------------------------------- score panel */
+.score-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.score-number {
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+.score-number small {
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.score-components {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+}
+
+.score-component {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--grid);
+}
+
+.score-component:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.score-component__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 0.87rem;
+  align-items: baseline;
+  font-weight: 550;
+}
+
+.score-component__points {
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+  color: var(--text-1);
+}
+
+.score-component__meta {
+  font-size: 0.77rem;
+  color: var(--muted);
+  margin-top: var(--space-1);
+}
+
+/* ------------------------------------------------------------- landing */
+.hero {
+  padding: var(--space-7) 0 var(--space-6);
+  text-align: center;
+}
+
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 5px 14px 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-wash);
+  border: 1px solid var(--border-accent);
+  color: var(--accent);
+  font-size: 0.79rem;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  margin-bottom: var(--space-4);
+}
+
+.hero__eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--series-3);
+  flex: none;
+  box-shadow: 0 0 0 3px var(--series-3-wash);
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  max-width: 20ch;
+  margin: 0 auto var(--space-4);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.hero p {
+  color: var(--text-2);
+  font-size: 1.06rem;
+  max-width: 62ch;
+  margin: 0 auto var(--space-5);
+  line-height: 1.62;
+}
+
+.feature {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+
+/* A hairline of the matching series colour wipes in on hover, giving the
+   feature grid some rhythm without adding markup. */
+.feature::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--series-1);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s var(--ease);
+}
+
+.feature:nth-child(3n + 2)::before {
+  background: var(--series-2);
+}
+
+.feature:nth-child(3n + 3)::before {
+  background: var(--series-3);
+}
+
+.feature:hover::before {
+  transform: scaleX(1);
+}
+
+.feature:hover {
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow);
+  transform: translateY(-3px);
+}
+
+.feature h3 {
+  margin-bottom: var(--space-2);
+  font-size: 1rem;
+}
+
+.feature p {
+  color: var(--text-2);
+  font-size: 0.88rem;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* --------------------------------------------------------- page furniture */
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.date-nav form {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.date-nav input[type="date"] {
+  width: auto;
+  min-width: 152px;
+}
+
+.date-nav select {
+  width: auto;
+  min-width: 104px;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.page-head__text h1 {
+  margin-bottom: var(--space-1);
+}
+
+.page-head__text p {
+  color: var(--text-2);
+  margin: 0;
+  font-size: 0.93rem;
+  max-width: 70ch;
+}
+
+/* ------------------------------------------------------------ error pages */
+.error-card {
+  position: relative;
+  max-width: 640px;
+  margin: var(--space-7) auto;
+  overflow: hidden;
+  padding: var(--space-6);
+}
+
+/* The oversized status number is drawn from the `data-status` attribute the
+   template already carries, so the decoration costs no extra markup. */
+.error-card::before {
+  content: attr(data-status);
+  position: absolute;
+  top: -30px;
+  right: -6px;
+  font-size: 9rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: var(--text-1);
+  opacity: 0.045;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.error-card__code {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  color: var(--critical-text);
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(220, 38, 38, 0.28);
+  border-radius: var(--radius-pill);
+  padding: 3px 12px;
+  margin: 0 0 var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.error-card[data-status="401"] .error-card__code,
+.error-card[data-status="403"] .error-card__code,
+.error-card[data-status="429"] .error-card__code {
+  color: var(--warning-text);
+  background: rgba(240, 162, 23, 0.13);
+  border-color: rgba(240, 162, 23, 0.4);
+}
+
+.error-card h1 {
+  font-size: 1.65rem;
+  max-width: 22ch;
+}
+
+.error-card__message {
+  color: var(--text-2);
+  font-size: 1rem;
+  max-width: 56ch;
+  margin-bottom: var(--space-5);
+}
+
+.error-card__actions {
+  margin-top: var(--space-4);
+}
+
+/* ------------------------------------------------------------------- auth */
+.auth-shell {
+  max-width: 440px;
+  margin: var(--space-6) auto;
+}
+
+.auth-shell__foot {
+  text-align: center;
+  margin-top: var(--space-4);
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+
+/* Two-column label/value rows: auto-placement puts each `dt` in the first
+   column and its `dd` in the second, which reads far tighter than the stacked
+   default and stops the card trailing off into empty space. */
+.definition-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(110px, max-content) 1fr;
+  gap: var(--space-3) var(--space-5);
+  align-items: baseline;
+}
+
+.definition-list dt {
+  font-weight: 680;
+  font-size: 0.9rem;
+  margin: 0;
+  color: var(--text-1);
+}
+
+.definition-list dd {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .definition-list {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+  .definition-list dd {
+    margin-bottom: var(--space-3);
+  }
+}
+
+.theme-toggle {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  color: var(--text-2);
+  border-radius: var(--radius-pill);
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.95rem;
+  padding: 0;
+  margin-left: var(--space-1);
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease),
+    border-color 0.16s var(--ease), transform 0.16s var(--ease);
+}
+
+.theme-toggle:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+  border-color: var(--border-accent);
+  transform: rotate(-18deg);
+}
+
+.theme-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ------------------------------------------------------------ responsive */
+@media (max-width: 860px) {
+  .container {
+    padding: 0 var(--space-4);
+  }
+  .page-head {
+    align-items: flex-start;
+  }
+}
+
+/* On a phone the nav wrapped onto three ragged rows and pushed the page
+   content down. A single non-wrapping strip that scrolls sideways keeps the
+   header one row tall. Only ever active below the 1366px width the browser
+   tests run at. */
+@media (max-width: 760px) {
+  .site-header__inner {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+  .nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    min-width: 0;
+    padding: var(--space-1) 0;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav__link,
+  .nav .btn,
+  .nav .inline-form,
+  .theme-toggle {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    font-size: 14.5px;
+  }
+  h1 {
+    font-size: 1.5rem;
+  }
+  main {
+    padding: var(--space-4) 0 var(--space-6);
+  }
+  .card {
+    padding: var(--space-4);
+  }
+  .entry {
+    align-items: flex-start;
+  }
+  .entry__nums {
+    width: 100%;
+    gap: var(--space-3);
+    font-size: 0.8rem;
+  }
+  .entry__actions {
+    margin-left: auto;
+  }
+  .food-item__nums {
+    width: 100%;
+    gap: var(--space-3);
+    font-size: 0.79rem;
+  }
+  .carb-gauge {
+    width: 180px;
+    height: 180px;
+  }
+  .carb-gauge__hero {
+    font-size: 2.3rem;
+  }
+  .nav {
+    gap: 2px;
+  }
+  .nav__link {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+  .site-header__inner {
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+  .grid--tiles {
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  }
+  .tile__value {
+    font-size: 1.4rem;
+  }
+  .hero {
+    padding: var(--space-5) 0 var(--space-4);
+  }
+  .searchbar .field,
+  .searchbar .field--narrow {
+    flex: 1 1 100%;
+  }
+  .modal__body {
+    padding: var(--space-4);
+  }
+  .modal__head,
+  .modal__foot {
+    padding: var(--space-3) var(--space-4);
+  }
+  .site-footer__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .btn:hover,
+  .tile:hover,
+  .feature:hover,
+  .theme-toggle:hover,
+  .brand:hover .brand__mark {
+    transform: none;
+  }
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .btn,
+  .theme-toggle,
+  .date-nav,
+  .skip-link {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
+  .card,
+  .tile,
+  .meal {
+    box-shadow: none;
+    border-color: #cccccc;
+  }
+}

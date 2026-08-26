@@ -1,0 +1,47 @@
+{#
+  Meal Balance Score panel.
+  Params: balance (dict from app.core.scoring), title, testid, compact (bool)
+#}
+{% set grade_class = {'excellent': 'good', 'good': 'good', 'fair': 'warning', 'limited': 'serious', 'poor': 'critical', 'no_data': 'neutral'}.get(balance.grade_key, 'neutral') %}
+<section class="card" data-testid="{{ testid | default('balance-score') }}" aria-labelledby="{{ testid | default('balance-score') }}-title">
+  <div class="card__header">
+    <h2 id="{{ testid | default('balance-score') }}-title">{{ title | default('Meal Balance Score') }}</h2>
+    <span class="card__hint">Rule-based, 0&ndash;100</span>
+  </div>
+
+  {% if not balance.scorable %}
+    <div class="empty" data-testid="balance-empty">
+      <p class="empty__title">Not enough data to score</p>
+      <p>{{ balance.reason }}</p>
+    </div>
+  {% else %}
+    <div class="score-head">
+      <div class="score-number" data-testid="balance-value">{{ balance.score }}<small> / 100</small></div>
+      <div>
+        <span class="badge badge--{{ grade_class }}" data-testid="balance-grade">
+          <span class="badge__dot" aria-hidden="true"></span>{{ balance.grade }}
+        </span>
+        <p class="card__hint" style="margin:6px 0 0" data-testid="balance-suggestion">{{ balance.suggestion }}</p>
+      </div>
+    </div>
+
+    {% if not compact %}
+      <ul class="score-components" data-testid="balance-components">
+        {% for component in balance.components %}
+          <li class="score-component" data-component="{{ component.key }}">
+            <div class="score-component__head">
+              <span>{{ component.label }}</span>
+              <span class="score-component__points" data-testid="component-{{ component.key }}-points">{{ component.points | num }} / {{ component.max_points | num(0) }}</span>
+            </div>
+            <div class="meter" role="img" aria-label="{{ component.label }} scored {{ component.points }} out of {{ component.max_points }}">
+              <div class="meter__fill" style="width: {{ component.percent }}%"></div>
+            </div>
+            <div class="score-component__meta">
+              measured {{ component.value | num(2) }} {{ component.unit }} &middot; target {{ component.target }}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endif %}
+</section>

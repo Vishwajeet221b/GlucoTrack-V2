@@ -1,0 +1,75 @@
+{#
+  Carbohydrate budget gauge.
+
+  This is a *meter*, not a pie: one value against one target. The fill carries
+  severity (accent -> warning -> critical) and the unfilled track is a lighter
+  step of the same blue ramp, so the state reads across the whole ring. The
+  status is never colour-alone - it always ships with a text badge, and every
+  number in the ring is repeated as text underneath.
+#}
+{% set budget = day.carb_budget %}
+<section class="card" data-testid="carb-budget" aria-labelledby="carb-budget-title">
+  <div class="card__header">
+    <h2 id="carb-budget-title">Daily carbohydrate budget</h2>
+  </div>
+
+  {% if not budget %}
+    <div class="empty">
+      <p class="empty__title">No carbohydrate target yet</p>
+      <p>Set your daily goals to start tracking a carbohydrate budget.</p>
+      <a class="btn btn--sm" href="{{ url_for('pages.profile') }}">Set daily goals</a>
+    </div>
+  {% else %}
+    {% set status_class = {'comfortable': 'good', 'on_track': 'good', 'near_limit': 'warning', 'over_budget': 'critical'}[budget.status] %}
+    {% set fill_var = {'comfortable': 'var(--series-1)', 'on_track': 'var(--series-1)', 'near_limit': 'var(--warning)', 'over_budget': 'var(--critical)'}[budget.status] %}
+    {# r=80 -> circumference 502.65; the dash length encodes the capped percentage #}
+    {% set circumference = 502.65 %}
+    {% set dash = (circumference * budget.percent_used_capped / 100.0) | round(2) %}
+
+    <div class="carb-budget">
+      <div class="carb-gauge"
+           data-testid="carb-gauge"
+           data-percent="{{ budget.percent_used }}"
+           data-status="{{ budget.status }}"
+           role="img"
+           aria-label="{{ budget.consumed_g }} grams of carbohydrate used out of {{ budget.target_g }} grams, {{ budget.percent_used }} percent, {{ budget.status_label }}">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="80" fill="none" stroke="var(--track)" stroke-width="14"/>
+          <circle cx="100" cy="100" r="80" fill="none"
+                  stroke="{{ fill_var }}" stroke-width="14" stroke-linecap="round"
+                  stroke-dasharray="{{ dash }} {{ circumference }}"/>
+        </svg>
+        <div class="carb-gauge__center">
+          <div class="carb-gauge__hero" data-testid="carb-percent">{{ budget.percent_used | num(0) }}<span class="carb-gauge__hero-unit">%</span></div>
+          <div class="carb-gauge__caption">of your carb target used</div>
+        </div>
+      </div>
+
+      <span class="badge badge--{{ status_class }}" data-testid="carb-status">
+        <span class="badge__dot" aria-hidden="true"></span>{{ budget.status_label }}
+      </span>
+
+      <div class="carb-facts">
+        <div class="carb-fact">
+          <div class="carb-fact__label">Target</div>
+          <div class="carb-fact__value" data-testid="carb-target">{{ budget.target_g | num }}<span class="tile__unit">g</span></div>
+        </div>
+        <div class="carb-fact">
+          <div class="carb-fact__label">Consumed</div>
+          <div class="carb-fact__value" data-testid="carb-consumed">{{ budget.consumed_g | num }}<span class="tile__unit">g</span></div>
+        </div>
+        <div class="carb-fact">
+          <div class="carb-fact__label">{% if budget.is_over_budget %}Over by{% else %}Remaining{% endif %}</div>
+          <div class="carb-fact__value" data-testid="carb-remaining">
+            {% if budget.is_over_budget %}{{ budget.over_by_g | num }}{% else %}{{ budget.remaining_g | num }}{% endif %}<span class="tile__unit">g</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="card__hint" data-testid="carb-message" style="margin:0">{{ budget.message }}</p>
+      <p class="card__hint" style="margin:0">
+        Net carbohydrate (total minus fibre): <strong data-testid="net-carbs">{{ day.net_carbs_g | num }} g</strong>
+      </p>
+    </div>
+  {% endif %}
+</section>

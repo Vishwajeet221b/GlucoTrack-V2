@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block page_id %}food-detail{% endblock %}
+{% block title %}{{ food.name }} &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1 data-testid="food-name">{{ food.name }}</h1>
+    <p>
+      <span class="tag">{{ food.category }}</span>
+      <span class="tag" data-testid="food-source">{{ food.source }}</span>
+      {% if food.is_custom %}<span class="tag">your custom food</span>{% endif %}
+    </p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn--secondary btn--sm" href="{{ url_for('pages.foods') }}">Back to search</a>
+    {% if food.is_custom %}
+      <a class="btn btn--secondary btn--sm" href="{{ url_for('pages.edit_food', food_id=food.id) }}" data-testid="edit-food">Edit</a>
+      <form method="post" action="{{ url_for('pages.delete_food', food_id=food.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+        <button type="submit" class="btn btn--danger btn--sm" data-testid="delete-food"
+                data-confirm="Delete “{{ food.name }}” permanently?">Delete</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stack">
+  <div class="grid grid--2">
+    <section class="card" aria-labelledby="nutrition-title">
+      <div class="card__header">
+        <h2 id="nutrition-title">Nutrition</h2>
+        <span class="card__hint">{{ food.serving_description }} = {{ food.serving_size_g | num }} g</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data" data-testid="nutrition-table">
+          <thead>
+            <tr>
+              <th scope="col">Nutrient</th>
+              <th scope="col" class="num">Per serving</th>
+              <th scope="col" class="num">Per 100 g</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for key in ['calories', 'carbs_g', 'protein_g', 'fat_g', 'sugar_g', 'fiber_g', 'sodium_mg'] %}
+              <tr data-testid="nutrient-row-{{ key }}">
+                <th scope="row">{{ NUTRIENT_LABELS[key] }}</th>
+                <td class="num" data-testid="per-serving-{{ key }}">{{ food.per_serving[key] | num }} {{ NUTRIENT_UNITS[key] }}</td>
+                <td class="num" data-testid="per-100g-{{ key }}">{{ food.per_100g[key] | num }} {{ NUTRIENT_UNITS[key] }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if food.source_ref %}
+        <p class="card__hint" style="margin-top: var(--space-4)" data-testid="food-provenance">
+          <strong>Source record:</strong> {{ food.source_ref }}
+        </p>
+      {% endif %}
+    </section>
+
+    {% with balance = balance, title = 'Balance score for one serving', testid = 'food-balance' %}
+      {% include "partials/balance_score.html" %}
+    {% endwith %}
+  </div>
+
+  <section class="card" aria-labelledby="log-title">
+    <div class="card__header">
+      <h2 id="log-title">Add this food to your log</h2>
+    </div>
+    <form method="post" action="{{ url_for('pages.create_entry') }}" data-testid="quick-add-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+      <input type="hidden" name="food_id" value="{{ food.id }}">
+      <div class="form-grid">
+        <label class="field">
+          <span class="field__label" for="quick-meal">Meal</span>
+          <select id="quick-meal" name="meal_type" data-testid="quick-meal">
+            {% for meal in meal_types %}
+              <option value="{{ meal }}">{{ MEAL_LABELS[meal] }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label" for="quick-quantity">Quantity</span>
+          <input type="number" id="quick-quantity" name="quantity" value="1" step="0.1" min="0.1" required data-testid="quick-quantity">
+        </label>
+        <label class="field">
+          <span class="field__label" for="quick-unit">Unit</span>
+          <select id="quick-unit" name="unit" data-testid="quick-unit">
+            <option value="serving">servings ({{ food.serving_description }})</option>
+            <option value="g">grams</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label" for="quick-date">Date</span>
+          <input type="date" id="quick-date" name="log_date" value="{{ today }}" max="{{ today }}" data-testid="quick-date">
+        </label>
+      </div>
+      <button type="submit" class="btn" data-testid="quick-add-submit">Add to log</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

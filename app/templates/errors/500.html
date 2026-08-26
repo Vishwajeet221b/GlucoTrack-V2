@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block page_id %}error-500{% endblock %}
+{% block title %}500 &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card error-card" data-testid="error-page" data-status="500">
+  <p class="error-card__code">ERROR 500</p>
+  <h1 data-testid="error-heading">Something went wrong on our side</h1>
+  <p class="error-card__message" data-testid="error-message">{{ message | default("The error has been logged. Please try again in a moment.") }}</p>
+  <div class="btn-row error-card__actions">
+    <a class="btn" href="{{ url_for('pages.dashboard') if current_user.is_authenticated else url_for('pages.landing') }}">Go to your dashboard</a>
+    <a class="btn btn--secondary" href="{{ url_for('pages.foods') if current_user.is_authenticated else url_for('auth.login') }}">Browse foods</a>
+  </div>
+</section>
+{% endblock %}

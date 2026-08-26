@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block page_id %}error-409{% endblock %}
+{% block title %}409 &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card error-card" data-testid="error-page" data-status="409">
+  <p class="error-card__code">ERROR 409</p>
+  <h1 data-testid="error-heading">That conflicts with something you already have</h1>
+  <p class="error-card__message" data-testid="error-message">{{ message | default("Give it a different name, or remove what is using it first.") }}</p>
+  <div class="btn-row error-card__actions">
+    <a class="btn" href="{{ url_for('pages.dashboard') if current_user.is_authenticated else url_for('pages.landing') }}">Go to your dashboard</a>
+    <a class="btn btn--secondary" href="{{ url_for('pages.foods') if current_user.is_authenticated else url_for('auth.login') }}">Browse foods</a>
+  </div>
+</section>
+{% endblock %}

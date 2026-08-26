@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block page_id %}dashboard{% endblock %}
+{% block title %}Dashboard &mdash; {{ day.date_label }} &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1 data-testid="dashboard-heading">Daily dashboard</h1>
+    <p data-testid="dashboard-date">{{ day.date_label }}{% if day.is_today %} &middot; today{% endif %}</p>
+  </div>
+
+  <div class="date-nav">
+    <a class="btn btn--secondary btn--sm" href="{{ url_for('pages.dashboard', date=prev_date) }}" data-testid="prev-day">&larr; Previous day</a>
+    <form method="get" action="{{ url_for('pages.dashboard') }}">
+      <label class="visually-hidden" for="date-picker">Choose a date</label>
+      <input type="date" id="date-picker" name="date" value="{{ day.date }}" max="{{ today }}" data-testid="date-picker">
+      <button type="submit" class="btn btn--secondary btn--sm" data-testid="date-go">Go</button>
+    </form>
+    {% if next_date %}
+      <a class="btn btn--secondary btn--sm" href="{{ url_for('pages.dashboard', date=next_date) }}" data-testid="next-day">Next day &rarr;</a>
+    {% else %}
+      <span class="tag" data-testid="next-day-disabled">Latest day</span>
+    {% endif %}
+  </div>
+</div>
+
+{% if not day.goals %}
+  <div class="alert alert--info" data-testid="no-goals-notice">
+    <span class="alert__icon" aria-hidden="true">i</span>
+    <span>You have no daily goals yet. <a href="{{ url_for('pages.profile') }}">Set your goals</a> to unlock the carbohydrate budget.</span>
+  </div>
+{% endif %}
+
+<div class="stack">
+  <div class="dashboard-top">
+    <div class="stack">
+      {% include "partials/carb_budget.html" %}
+      {% with balance = day.day_balance, title = 'Balance score: whole day', testid = 'day-balance' %}
+        {% include "partials/balance_score.html" %}
+      {% endwith %}
+    </div>
+
+    <div class="stack">
+      {# Stat tiles: one number each, no chart needed. #}
+      <div class="grid grid--tiles" data-testid="totals-tiles">
+        {% set tiles = [
+          ('calories', 'Calories', 'kcal', ''),
+          ('carbs_g', 'Carbohydrates', 'g', 'carbs'),
+          ('protein_g', 'Protein', 'g', 'protein'),
+          ('fat_g', 'Fat', 'g', 'fat'),
+          ('sugar_g', 'Sugar', 'g', ''),
+          ('fiber_g', 'Fibre', 'g', ''),
+          ('sodium_mg', 'Sodium', 'mg', '')
+        ] %}
+        {% for key, label, unit, swatch in tiles %}
+          <div class="tile" data-testid="tile-{{ key }}">
+            <div class="tile__label">
+              {% if swatch %}<span class="swatch swatch--{{ swatch }}" aria-hidden="true"></span>{% endif %}
+              {{ label }}
+            </div>
+            <div class="tile__value" data-testid="total-{{ key }}">{{ day.totals[key] | num }}<span class="tile__unit">{{ unit }}</span></div>
+            {% if day.goals %}
+              <div class="tile__meta">of {{ day.goals[key] | num(0) }} {{ unit }} goal</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if day.goal_progress %}
+        <section class="card" data-testid="goal-progress" aria-labelledby="goal-progress-title">
+          <div class="card__header">
+            <h2 id="goal-progress-title">Progress against your daily goals</h2>
+            <span class="card__hint">Calories, carbohydrate, fat, sugar and sodium are limits; protein and fibre are targets to reach.</span>
+          </div>
+          {% for row in day.goal_progress %}
+            {% set over = row.status == 'over' %}
+            {% set met = row.status == 'met' %}
+            {#
+              Status colour is reserved for actual state, so ordinary progress
+              stays in the accent blue: only an exceeded limit turns critical,
+              only a reached target turns good, and a limit above 90% warns.
+            #}
+            {% if row.is_limit %}
+              {% set fill = 'critical' if over else ('warning' if row.percent > 90 else '') %}
+            {% else %}
+              {% set fill = 'good' if met else '' %}
+            {% endif %}
+            <div class="goal-row" data-testid="goal-row-{{ row.key }}">
+              <div class="goal-row__head">
+                <span class="goal-row__name">{{ row.label }}</span>
+                <span class="goal-row__values">
+                  <strong data-testid="goal-consumed-{{ row.key }}">{{ row.consumed | num }}</strong>
+                  / {{ row.goal | num(0) }} {{ row.unit }}
+                  &middot; <span data-testid="goal-percent-{{ row.key }}">{{ row.percent | num(0) }}%</span>
+                </span>
+              </div>
+              <div class="meter" role="img" aria-label="{{ row.label }}: {{ row.consumed }} of {{ row.goal }} {{ row.unit }}">
+                <div class="meter__fill {% if fill %}meter__fill--{{ fill }}{% endif %}" style="width: {{ row.percent_capped }}%"></div>
+              </div>
+              <div class="goal-row__note">
+                {%- if row.is_limit -%}
+                  {%- if over -%}Over by {{ row.over_by | num }} {{ row.unit }}
+                  {%- else -%}{{ row.remaining | num }} {{ row.unit }} left{%- endif -%}
+                {%- else -%}
+                  {%- if met -%}Target reached
+                  {%- else -%}{{ row.remaining | num }} {{ row.unit }} to go{%- endif -%}
+                {%- endif -%}
+              </div>
+            </div>
+          {% endfor %}
+
+          {% if day.macro_split.total_kcal > 0 %}
+            <p class="card__hint" style="margin-top: var(--space-4)" data-testid="macro-split">
+              Energy split today:
+              <span class="swatch swatch--carbs" aria-hidden="true"></span> {{ day.macro_split.carbs_percent | num(0) }}% carbohydrate &middot;
+              <span class="swatch swatch--protein" aria-hidden="true"></span> {{ day.macro_split.protein_percent | num(0) }}% protein &middot;
+              <span class="swatch swatch--fat" aria-hidden="true"></span> {{ day.macro_split.fat_percent | num(0) }}% fat
+            </p>
+          {% endif %}
+        </section>
+      {% endif %}
+    </div>
+  </div>
+
+  <section aria-labelledby="meals-title">
+    <div class="card__header">
+      <h2 id="meals-title">Meals</h2>
+      <span class="card__hint" data-testid="entry-count">{{ day.entry_count }} item{{ '' if day.entry_count == 1 else 's' }} logged on this date</span>
+    </div>
+
+    <div class="grid grid--meals" data-testid="meals">
+      {% for meal in day.meals %}
+        {% set meal_grade = {'excellent': 'good', 'good': 'good', 'fair': 'warning', 'limited': 'serious', 'poor': 'critical', 'no_data': 'neutral'}.get(meal.balance.grade_key, 'neutral') %}
+        <article class="meal" data-testid="meal-{{ meal.meal_type }}">
+          <header class="meal__head">
+            <h3 class="meal__title">{{ meal.label }}</h3>
+            {% if not meal.is_empty %}
+              <span class="meal__summary" data-testid="meal-{{ meal.meal_type }}-summary">
+                {{ meal.totals.calories | num(0) }} kcal &middot; {{ meal.totals.carbs_g | num }} g carbs
+              </span>
+              {% if meal.balance.scorable %}
+                <span class="badge badge--{{ meal_grade }}" data-testid="meal-{{ meal.meal_type }}-score">
+                  <span class="badge__dot" aria-hidden="true"></span>Score {{ meal.balance.score }}
+                </span>
+              {% endif %}
+            {% endif %}
+            <div class="meal__actions">
+              <button type="button" class="btn btn--sm" data-add-food="{{ meal.meal_type }}"
+                      data-meal-label="{{ meal.label }}" data-testid="add-to-{{ meal.meal_type }}">Add food</button>
+            </div>
+          </header>
+
+          {% if meal.is_empty %}
+            <div class="empty" data-testid="meal-{{ meal.meal_type }}-empty">
+              <p class="empty__title">Nothing logged for {{ meal.label | lower }}</p>
+              <p>Use “Add food” to search the local database and log a portion.</p>
+            </div>
+          {% else %}
+            <ul class="entry-list">
+              {% for entry in meal.entries %}
+                <li class="entry" data-testid="entry-{{ entry.id }}" data-entry-id="{{ entry.id }}">
+                  <div class="entry__main">
+                    <a class="entry__name" href="{{ url_for('pages.food_detail', food_id=entry.food_id) }}">{{ entry.food_name }}</a>
+                    <span class="entry__meta">{{ entry.quantity_label }} &middot; {{ entry.grams | num }} g{% if entry.note %} &middot; {{ entry.note }}{% endif %}</span>
+                  </div>
+                  <div class="entry__nums">
+                    <span class="entry__num"><strong>{{ entry.nutrition.calories | num(0) }}</strong> kcal</span>
+                    <span class="entry__num"><strong>{{ entry.nutrition.carbs_g | num }}</strong> g carbs</span>
+                    <span class="entry__num"><strong>{{ entry.nutrition.protein_g | num }}</strong> g protein</span>
+                  </div>
+                  <div class="entry__actions">
+                    <a class="btn btn--ghost btn--sm" href="{{ url_for('pages.edit_entry', entry_id=entry.id) }}"
+                       data-testid="edit-entry-{{ entry.id }}">Edit</a>
+                    <form method="post" action="{{ url_for('pages.delete_entry', entry_id=entry.id) }}" class="inline-form">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+                      <button type="submit" class="btn btn--danger btn--sm" data-testid="delete-entry-{{ entry.id }}"
+                              data-confirm="Remove {{ entry.food_name }} from your log?">Delete</button>
+                    </form>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if not day.has_entries %}
+    <section class="card" data-testid="dashboard-empty-state">
+      <h2>Nothing logged on this date yet</h2>
+      <p>
+        Pick a meal above and choose “Add food”, or browse the
+        <a href="{{ url_for('pages.foods') }}">food database</a> and add a portion from there.
+        {% if total_entries > 0 %}
+          You have {{ total_entries }} entries on other dates &mdash; check your
+          <a href="{{ url_for('pages.history') }}">7-day progress</a>.
+        {% endif %}
+      </p>
+    </section>
+  {% endif %}
+</div>
+
+{% with selected_date_iso = day.date %}
+  {% include "partials/add_food_dialog.html" %}
+{% endwith %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/add_food.js') }}"></script>
+{% endblock %}

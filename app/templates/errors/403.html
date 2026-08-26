@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block page_id %}error-403{% endblock %}
+{% block title %}403 &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card error-card" data-testid="error-page" data-status="403">
+  <p class="error-card__code">ERROR 403</p>
+  <h1 data-testid="error-heading">You do not have access to that</h1>
+  <p class="error-card__message" data-testid="error-message">{{ message | default("That item belongs to a different account, or cannot be changed.") }}</p>
+  <div class="btn-row error-card__actions">
+    <a class="btn" href="{{ url_for('pages.dashboard') if current_user.is_authenticated else url_for('pages.landing') }}">Go to your dashboard</a>
+    <a class="btn btn--secondary" href="{{ url_for('pages.foods') if current_user.is_authenticated else url_for('auth.login') }}">Browse foods</a>
+  </div>
+</section>
+{% endblock %}

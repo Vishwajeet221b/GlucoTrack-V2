@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block page_id %}history{% endblock %}
+{% block title %}{{ days }}-day progress &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+{% set summary = history.summary %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1 data-testid="history-heading">{{ days }}-day progress</h1>
+    <p data-testid="history-range">{{ history.start_date }} to {{ history.end_date }} &middot;
+      logged on {{ summary.days_logged }} of {{ summary.days_in_window }} days</p>
+  </div>
+  <div class="date-nav">
+    <a class="btn btn--secondary btn--sm" href="{{ url_for('pages.history', end=prev_window, days=days) }}" data-testid="prev-window">&larr; Earlier</a>
+    <form method="get" action="{{ url_for('pages.history') }}">
+      <label class="visually-hidden" for="end">Window end date</label>
+      <input type="date" id="end" name="end" value="{{ history.end_date }}" max="{{ today }}" data-testid="history-end-date">
+      <label class="visually-hidden" for="days">Days</label>
+      <select id="days" name="days" data-testid="history-days">
+        {% for option in [7, 14, 30] %}
+          <option value="{{ option }}" {% if days == option %}selected{% endif %}>{{ option }} days</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn--secondary btn--sm" data-testid="history-go">Go</button>
+    </form>
+    {% if next_window %}
+      <a class="btn btn--secondary btn--sm" href="{{ url_for('pages.history', end=next_window, days=days) }}" data-testid="next-window">Later &rarr;</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if not summary.has_data %}
+  <section class="card" data-testid="history-empty-state">
+    <h2>No meals logged in this window</h2>
+    <p>Once you log food, this page shows a carbohydrate chart, a macronutrient breakdown and your daily averages.</p>
+    <a class="btn" href="{{ url_for('pages.dashboard') }}">Go to the dashboard and log a meal</a>
+  </section>
+{% else %}
+<div class="stack">
+  <div class="grid grid--tiles" data-testid="history-averages">
+    <div class="tile">
+      <div class="tile__label">Days logged</div>
+      <div class="tile__value" data-testid="days-logged">{{ summary.days_logged }}<span class="tile__unit">/ {{ summary.days_in_window }}</span></div>
+    </div>
+    <div class="tile">
+      <div class="tile__label">Days within carb budget</div>
+      <div class="tile__value" data-testid="days-within-budget">{{ summary.days_within_carb_budget }}<span class="tile__unit">/ {{ summary.days_logged }}</span></div>
+    </div>
+    {% set avg_tiles = [('calories', 'Avg kcal', 'kcal', ''), ('carbs_g', 'Avg carbs', 'g', 'carbs'),
+                        ('protein_g', 'Avg protein', 'g', 'protein'), ('fat_g', 'Avg fat', 'g', 'fat'),
+                        ('fiber_g', 'Avg fibre', 'g', ''), ('sodium_mg', 'Avg sodium', 'mg', '')] %}
+    {% for key, label, unit, swatch in avg_tiles %}
+      <div class="tile">
+        <div class="tile__label">
+          {% if swatch %}<span class="swatch swatch--{{ swatch }}" aria-hidden="true"></span>{% endif %}{{ label }}
+        </div>
+        <div class="tile__value" data-testid="avg-{{ key }}">{{ summary.averages[key] | num }}<span class="tile__unit">{{ unit }}</span></div>
+        {% if history.goals %}
+          <div class="tile__meta">goal {{ history.goals[key] | num(0) }} {{ unit }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <section class="card" aria-labelledby="carb-chart-title">
+    <div class="card__header">
+      <h2 id="carb-chart-title">Carbohydrate per day</h2>
+      <span class="card__hint">
+        {% if history.goals %}Horizontal line is your {{ history.goals.carbs_g }} g daily target.{% else %}Set a carbohydrate goal to see your target line.{% endif %}
+      </span>
+    </div>
+    <div class="chart" data-chart="carbs" data-testid="carb-chart" role="img"
+         aria-label="Column chart of carbohydrate grams for each day in the window"></div>
+  </section>
+
+  <section class="card" aria-labelledby="macro-chart-title">
+    <div class="card__header">
+      <h2 id="macro-chart-title">Macronutrients per day</h2>
+      <span class="card__hint">Grams of carbohydrate, protein and fat, stacked.</span>
+    </div>
+    <div class="chart__legend" data-testid="macro-legend">
+      <span class="chart__legend-item"><span class="swatch swatch--carbs" aria-hidden="true"></span>Carbohydrate</span>
+      <span class="chart__legend-item"><span class="swatch swatch--protein" aria-hidden="true"></span>Protein</span>
+      <span class="chart__legend-item"><span class="swatch swatch--fat" aria-hidden="true"></span>Fat</span>
+    </div>
+    <div class="chart" data-chart="macros" data-testid="macro-chart" role="img"
+         aria-label="Stacked column chart of carbohydrate, protein and fat grams for each day"></div>
+  </section>
+
+  <section class="card card--flush" aria-labelledby="history-table-title">
+    <div class="card__header" style="padding: var(--space-4) var(--space-4) 0; margin-bottom: var(--space-2)">
+      <h2 id="history-table-title">Day by day</h2>
+      <span class="card__hint">The same numbers as the charts, in a table.</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data" data-testid="history-table">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col" class="num">Calories</th>
+            <th scope="col" class="num">Carbs (g)</th>
+            <th scope="col" class="num">% of carb target</th>
+            <th scope="col" class="num">Protein (g)</th>
+            <th scope="col" class="num">Fat (g)</th>
+            <th scope="col" class="num">Sugar (g)</th>
+            <th scope="col" class="num">Fibre (g)</th>
+            <th scope="col" class="num">Sodium (mg)</th>
+            <th scope="col" class="num">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for day in history.series | reverse %}
+            <tr data-testid="history-row-{{ day.date }}">
+              <th scope="row">
+                <a href="{{ url_for('pages.dashboard', date=day.date) }}">{{ day.weekday }} {{ day.label }}</a>
+              </th>
+              {% if day.logged %}
+                <td class="num">{{ day.totals.calories | num(0) }}</td>
+                <td class="num" data-testid="history-carbs-{{ day.date }}">{{ day.totals.carbs_g | num }}</td>
+                <td class="num">
+                  {% if day.carb_percent is not none %}
+                    {% set badge = {'comfortable': 'good', 'on_track': 'good', 'near_limit': 'warning', 'over_budget': 'critical'}.get(day.carb_status, 'neutral') %}
+                    <span class="badge badge--{{ badge }}" data-testid="history-carb-status-{{ day.date }}">
+                      <span class="badge__dot" aria-hidden="true"></span>{{ day.carb_percent | num(0) }}%
+                    </span>
+                  {% else %}&mdash;{% endif %}
+                </td>
+                <td class="num">{{ day.totals.protein_g | num }}</td>
+                <td class="num">{{ day.totals.fat_g | num }}</td>
+                <td class="num">{{ day.totals.sugar_g | num }}</td>
+                <td class="num">{{ day.totals.fiber_g | num }}</td>
+                <td class="num">{{ day.totals.sodium_mg | num(0) }}</td>
+                <td class="num">{{ day.balance_score if day.balance_score is not none else '—' }}</td>
+              {% else %}
+                <td class="num" colspan="9" style="color: var(--muted)">Nothing logged</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script type="application/json" id="history-data">{{ history | tojson }}</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

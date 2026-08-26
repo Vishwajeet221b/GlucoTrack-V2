@@ -1,0 +1,37 @@
+external_id,name,category,source,source_ref,serving_description,serving_size_g,calories,carbs_g,protein_g,fat_g,sugar_g,fiber_g,sodium_mg
+recipe-chai-tea-with-milk-and-sugar,Chai (tea with milk and sugar),Beverages,Recipe (IFCT 2017 / USDA SR28),"yield 180 g from IFCT L002 x60g, USDA 19335 x6g",1 cup (180 ml),180.0,37.2,4.98,1.09,1.49,4.96,0.0,8.52
+usda-14209,"Coffee, brewed, unsweetened",Beverages,USDA SR28,"NDB 14209 — Beverages, coffee, brewed, prepared with tap water",1 cup (240 ml),237.0,1.0,0.0,0.12,0.02,0.0,0.0,2.0
+usda-14148,"Cola, carbonated, regular",Beverages,USDA SR28,"NDB 14148 — Beverages, carbonated, cola, regular",1 can (355 ml),368.0,42.0,10.36,0.0,0.25,9.94,0.0,3.0
+usda-18075,"Bread, whole-wheat, commercially prepared",Breads & Bakery,USDA SR28,"NDB 18075 — Bread, whole-wheat, commercially prepared",1 slice,32.0,252.0,42.71,12.45,3.5,4.34,6.0,455.0
+usda-02047,"Salt, table",Condiments & Spices,USDA SR28,"NDB 02047 — Salt, table",1/4 teaspoon,1.5,0.0,0.0,0.0,0.0,0.0,0.0,38758.0
+usda-01116,"Curd / plain yogurt, whole milk",Dairy & Eggs,USDA SR28,"NDB 01116 — Yogurt, plain, whole milk, 8 grams protein per 8 ounce",1 cup,245.0,61.0,4.66,3.47,3.25,4.66,0.0,46.0
+usda-01129,"Egg, whole, hard-boiled",Dairy & Eggs,USDA SR28,"NDB 01129 — Egg, whole, cooked, hard-boiled",1 large egg,50.0,155.0,1.12,12.58,10.61,1.12,0.0,124.0
+ifct-l002,"Milk, cow, whole",Dairy & Eggs,IFCT 2017,"L002 — Milk, whole, Cow",1 glass (200 ml),205.0,72.9,4.94,3.26,4.48,4.89,0.0,25.46
+ifct-l003,Paneer,Dairy & Eggs,IFCT 2017,L003 — Paneer,1 piece (50 g),50.0,257.89,12.41,18.86,14.78,11.57,0.0,18.04
+usda-09003,"Apple, raw, with skin",Fruits,USDA SR28,"NDB 09003 — Apples, raw, with skin",1 medium apple,182.0,52.0,13.81,0.26,0.17,10.39,2.4,1.0
+usda-09040,"Banana, raw",Fruits,USDA SR28,"NDB 09040 — Bananas, raw",1 medium banana,118.0,89.0,22.84,1.09,0.33,12.23,2.6,1.0
+ifct-a019,Atta (whole wheat flour),Grains & Cereals,IFCT 2017,"A019 — Wheat flour, atta",1 cup,120.0,320.27,75.53,10.57,1.53,1.8,11.36,2.04
+usda-20038,"Oats, rolled, dry",Grains & Cereals,USDA SR28,NDB 20038 — Oats,1/2 cup dry,40.0,389.0,66.27,16.89,6.9,0.0,10.6,2.0
+ifct-a015,"Rice, white, raw (milled)",Grains & Cereals,IFCT 2017,"A015 — Rice, raw, milled",1 cup uncooked,185.0,356.36,81.05,7.94,0.52,0.69,2.81,2.34
+recipe-bhindi-fry,Bhindi fry,Indian Dishes,Recipe (IFCT 2017 / USDA SR28),"yield 90 g from IFCT D056 x100g, IFCT T005 x7g, IFCT G017 x10g, USDA 02047 x0.6g",1 katori (90 g),90.0,105.88,9.89,2.48,8.05,1.19,4.81,267.19
+recipe-chapati-roti-whole-wheat,Chapati / roti (whole wheat),Indian Dishes,Recipe (IFCT 2017 / USDA SR28),"yield 40 g from IFCT A019 x30g, IFCT T005 x1g, USDA 02047 x0.25g",1 chapati,40.0,262.7,56.65,7.93,3.65,1.35,8.52,243.77
+recipe-chicken-curry,Chicken curry,Indian Dishes,Recipe (IFCT 2017 / USDA SR28),"yield 180 g from IFCT N001 x100g, IFCT T005 x8g, IFCT G017 x25g, IFCT D076 x25g, USDA 02047 x1g, IFCT G033 x0.3g, IFCT G024 x1g, IFCT G014 x3g, IFCT G011 x3g",1 katori (180 g),180.0,160.69,3.42,11.36,11.69,1.14,1.05,254.14
+recipe-dal-tadka-toor-dal,Dal tadka (toor dal),Indian Dishes,Recipe (IFCT 2017 / USDA SR28),"yield 200 g from IFCT B021 x25g, IFCT T013 x4g, IFCT G017 x15g, IFCT D076 x15g, USDA 02047 x0.8g, IFCT G033 x0.3g, IFCT G025 x0.3g",1 katori (200 g),200.0,65.3,9.46,2.92,2.28,0.81,1.53,158.65
+recipe-dosa-plain,"Dosa, plain",Indian Dishes,Recipe (IFCT 2017 / USDA SR28),"yield 60 g from IFCT A015 x30g, IFCT B003 x10g, IFCT T005 x3g, USDA 02047 x0.5g",1 dosa,60.0,277.19,51.01,7.81,5.54,0.48,3.39,327.3
+recipe-idli-steamed,"Idli, steamed",Indian Dishes,Recipe (IFCT 2017 / USDA SR28),"yield 45 g from IFCT A015 x20g, IFCT B003 x7g, USDA 02047 x0.4g",2 idlis,90.0,208.8,45.81,7.12,0.49,0.44,3.1,348.49
+recipe-palak-paneer,Palak paneer,Indian Dishes,Recipe (IFCT 2017 / USDA SR28),"yield 170 g from IFCT C033 x120g, IFCT L003 x40g, IFCT T005 x7g, IFCT G017 x15g, IFCT D076 x15g, USDA 02047 x0.9g",1 katori (170 g),170.0,120.91,7.5,6.16,8.11,3.53,2.05,240.81
+recipe-paneer-butter-masala,Paneer butter masala,Indian Dishes,Recipe (IFCT 2017 / USDA SR28),"yield 155 g from IFCT L003 x50g, USDA 01001 x8g, IFCT D076 x45g, IFCT G017 x18g, IFCT L001 x20g, USDA 02047 x0.9g",1 katori (155 g),155.0,145.31,7.78,7.04,9.97,5.5,0.8,271.4
+recipe-rajma-curry,Rajma curry,Indian Dishes,Recipe (IFCT 2017 / USDA SR28),"yield 180 g from IFCT B020 x30g, IFCT T005 x6g, IFCT G017 x20g, IFCT D076 x20g, USDA 02047 x0.8g, IFCT G024 x0.8g, IFCT G022 x0.3g",1 katori (180 g),180.0,88.98,13.05,3.65,3.8,1.07,3.48,175.88
+recipe-rice-cooked-plain,"Rice, cooked, plain",Indian Dishes,Recipe (IFCT 2017 / USDA SR28),yield 150 g from IFCT A015 x50g,1 katori (150 g),150.0,118.79,27.02,2.65,0.17,0.23,0.94,0.78
+recipe-samosa,Samosa,Indian Dishes,Recipe (IFCT 2017 / USDA SR28),"yield 60 g from IFCT A018 x25g, IFCT T005 x8g, IFCT F006 x30g, IFCT D061 x5g, USDA 02047 x0.5g, IFCT G025 x0.2g",1 samosa,60.0,309.27,42.09,5.74,13.83,0.99,2.63,326.4
+usda-16070,"Lentils, cooked",Legumes & Pulses,USDA SR28,"NDB 16070 — Lentils, mature seeds, cooked, boiled, without salt",1 cup cooked,198.0,116.0,20.13,9.02,0.38,1.8,7.9,2.0
+usda-16426,"Tofu, firm",Legumes & Pulses,USDA SR28,"NDB 16426 — Tofu, raw, firm, prepared with calcium sulfate",1/2 cup,126.0,144.0,2.78,17.27,8.72,0.0,2.3,14.0
+ifct-b021,"Toor dal (red gram, split), dry",Legumes & Pulses,IFCT 2017,"B021 — Red gram, dal",1/2 cup,100.0,330.78,64.29,21.7,1.56,2.08,9.06,18.01
+usda-05064,"Chicken breast, roasted, skinless",Meat & Poultry,USDA SR28,"NDB 05064 — Chicken, broilers or fryers, breast, meat only, cooked, roasted",1/2 breast (86 g),86.0,165.0,0.0,31.02,3.57,0.0,0.0,74.0
+usda-12061,Almonds,Nuts & Seeds,USDA SR28,"NDB 12061 — Nuts, almonds",1 oz (23 almonds),28.0,579.0,21.55,21.15,49.93,4.35,12.5,1.0
+ifct-t013,Ghee,Oils & Fats,IFCT 2017,T013 — Ghee [energy was reported as zero; filled in as 900 kcal by Atwater 4/4/9 from this row's own macronutrients],1 teaspoon,5.0,900.0,0.0,0.0,100.0,0.0,0.0,0.0
+usda-04053,Olive oil,Oils & Fats,USDA SR28,"NDB 04053 — Oil, olive, salad or cooking",1 tablespoon,14.0,884.0,0.0,0.0,100.0,0.0,0.0,2.0
+usda-19411,"Potato chips, plain, salted",Snacks & Sweets,USDA SR28,"NDB 19411 — Snacks, potato chips, plain, salted",1 oz (28 g),28.0,532.0,53.83,6.39,33.98,0.33,3.1,527.0
+usda-19335,"Sugar, granulated (white)",Snacks & Sweets,USDA SR28,"NDB 19335 — Sugars, granulated",1 teaspoon,4.0,387.0,99.98,0.0,0.0,99.8,0.0,1.0
+usda-11090,"Broccoli, raw",Vegetables,USDA SR28,"NDB 11090 — Broccoli, raw",1 cup chopped,91.0,34.0,6.64,2.82,0.37,1.7,2.6,33.0
+usda-11457,"Spinach, raw",Vegetables,USDA SR28,"NDB 11457 — Spinach, raw",1 cup,30.0,23.0,3.63,2.86,0.39,0.42,2.2,79.0

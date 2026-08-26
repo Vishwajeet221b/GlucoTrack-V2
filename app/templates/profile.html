@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block page_id %}profile{% endblock %}
+{% block title %}Profile and goals &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1 data-testid="profile-heading">Profile and daily goals</h1>
+    <p>Your profile drives the recommended goals. Your goals drive the carbohydrate budget and the progress bars on the dashboard.</p>
+  </div>
+  <a class="btn btn--secondary btn--sm" href="{{ url_for('auth.change_password') }}" data-testid="change-password-link">Change password</a>
+</div>
+
+{% if errors %}
+  <div class="alert alert--error" data-testid="profile-error-summary">
+    <span class="alert__icon" aria-hidden="true">!</span>
+    <span>Please correct {{ errors | length }} field{{ '' if errors | length == 1 else 's' }} below.</span>
+  </div>
+{% endif %}
+
+<div class="stack">
+  <div class="grid grid--2">
+    <section class="card" aria-labelledby="profile-form-title">
+      <div class="card__header">
+        <h2 id="profile-form-title">Nutrition profile</h2>
+        {% if profile and profile.bmi %}
+          <span class="badge badge--neutral" data-testid="profile-bmi">BMI {{ profile.bmi }} &middot; {{ profile.category }}</span>
+        {% endif %}
+      </div>
+
+      <form method="post" action="{{ url_for('pages.save_profile') }}" data-testid="profile-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+        <div class="form-grid">
+          <label class="field">
+            <span class="field__label" for="age">Age</span>
+            <input type="number" id="age" name="age" min="13" max="120" step="1"
+                   value="{{ profile.age if profile else '' }}" required data-testid="field-age"
+                   {% if errors.age %}aria-invalid="true"{% endif %}>
+            <span class="field__hint">13 to 120 years.</span>
+            {% if errors.age %}<span class="field__error" data-testid="error-age">{{ errors.age }}</span>{% endif %}
+          </label>
+
+          <label class="field">
+            <span class="field__label" for="sex">Sex</span>
+            <select id="sex" name="sex" required data-testid="field-sex">
+              <option value="">Choose…</option>
+              {% for value, label in [('male', 'Male'), ('female', 'Female'), ('other', 'Other / prefer not to say')] %}
+                <option value="{{ value }}" {% if profile and profile.sex == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            {% if errors.sex %}<span class="field__error" data-testid="error-sex">{{ errors.sex }}</span>{% endif %}
+          </label>
+
+          <label class="field">
+            <span class="field__label" for="height_cm">Height (cm)</span>
+            <input type="number" id="height_cm" name="height_cm" min="90" max="250" step="0.1"
+                   value="{{ profile.height_cm if profile else '' }}" required data-testid="field-height"
+                   {% if errors.height_cm %}aria-invalid="true"{% endif %}>
+            <span class="field__hint">90 to 250 cm.</span>
+            {% if errors.height_cm %}<span class="field__error" data-testid="error-height">{{ errors.height_cm }}</span>{% endif %}
+          </label>
+
+          <label class="field">
+            <span class="field__label" for="weight_kg">Weight (kg)</span>
+            <input type="number" id="weight_kg" name="weight_kg" min="25" max="400" step="0.1"
+                   value="{{ profile.weight_kg if profile else '' }}" required data-testid="field-weight"
+                   {% if errors.weight_kg %}aria-invalid="true"{% endif %}>
+            <span class="field__hint">25 to 400 kg.</span>
+            {% if errors.weight_kg %}<span class="field__error" data-testid="error-weight">{{ errors.weight_kg }}</span>{% endif %}
+          </label>
+
+          <label class="field">
+            <span class="field__label" for="activity_level">Activity level</span>
+            <select id="activity_level" name="activity_level" required data-testid="field-activity">
+              <option value="">Choose…</option>
+              {% for value, label in ACTIVITY_LABELS.items() %}
+                <option value="{{ value }}" {% if profile and profile.activity_level == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            {% if errors.activity_level %}<span class="field__error">{{ errors.activity_level }}</span>{% endif %}
+          </label>
+
+          <label class="field">
+            <span class="field__label" for="goal_type">Weight goal</span>
+            <select id="goal_type" name="goal_type" required data-testid="field-goal-type">
+              <option value="">Choose…</option>
+              {% for value, label in GOAL_TYPE_LABELS.items() %}
+                <option value="{{ value }}" {% if profile and profile.goal_type == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            {% if errors.goal_type %}<span class="field__error">{{ errors.goal_type }}</span>{% endif %}
+          </label>
+
+          <label class="field">
+            <span class="field__label" for="dietary_preference">Dietary preference</span>
+            <select id="dietary_preference" name="dietary_preference" data-testid="field-diet">
+              {% for value, label in DIETARY_PREFERENCE_LABELS.items() %}
+                <option value="{{ value }}" {% if profile and profile.dietary_preference == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <button type="submit" class="btn" data-testid="save-profile">Save profile</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="goals-form-title">
+      <div class="card__header">
+        <h2 id="goals-form-title">Daily nutrition goals</h2>
+        {% if goal %}<span class="tag" data-testid="goal-source">{{ goal.source }}</span>{% endif %}
+      </div>
+
+      {% if suggestion %}
+        <div class="alert alert--info" data-testid="goal-suggestion">
+          <span class="alert__icon" aria-hidden="true">i</span>
+          <span>
+            {{ suggestion.explanation }}
+            <br>
+            Suggested: {{ suggestion.goals.calories }} kcal,
+            {{ suggestion.goals.carbs_g }} g carbohydrate,
+            {{ suggestion.goals.protein_g }} g protein,
+            {{ suggestion.goals.fat_g }} g fat.
+          </span>
+        </div>
+        <form method="post" action="{{ url_for('pages.apply_suggested_goals') }}" style="margin-bottom: var(--space-4)">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+          <button type="submit" class="btn btn--secondary btn--sm" data-testid="apply-suggestion">Use these suggested goals</button>
+        </form>
+      {% else %}
+        <p class="card__hint">Complete your profile to get goals calculated from the Mifflin-St Jeor equation.</p>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('pages.save_goals') }}" data-testid="goals-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+        <div class="form-grid">
+          {% set goal_fields = [
+            ('calories', 'Calories (kcal)', '800 – 6000'),
+            ('carbs_g', 'Carbohydrate (g)', '20 – 1000'),
+            ('protein_g', 'Protein (g)', '10 – 500'),
+            ('fat_g', 'Fat (g)', '10 – 400'),
+            ('sugar_g', 'Sugar limit (g)', '0 – 500'),
+            ('fiber_g', 'Fibre target (g)', '5 – 200'),
+            ('sodium_mg', 'Sodium limit (mg)', '200 – 10000')
+          ] %}
+          {% for key, label, hint in goal_fields %}
+            <label class="field">
+              <span class="field__label" for="goal-{{ key }}">{{ label }}</span>
+              <input type="number" id="goal-{{ key }}" name="{{ key }}" step="1" min="0"
+                     value="{{ goal_values[key] if goal_values and goal_values[key] is not none else '' }}"
+                     required data-testid="field-goal-{{ key }}" {% if errors[key] %}aria-invalid="true"{% endif %}>
+              <span class="field__hint">{{ hint }}</span>
+              {% if errors[key] %}<span class="field__error" data-testid="error-goal-{{ key }}">{{ errors[key] }}</span>{% endif %}
+            </label>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn" data-testid="save-goals">Save goals</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="account-title">
+    <div class="card__header">
+      <h2 id="account-title">Account</h2>
+    </div>
+    <dl class="definition-list">
+      <dt>Name</dt><dd data-testid="account-name">{{ current_user.name }}</dd>
+      <dt>Email</dt><dd data-testid="account-email">{{ current_user.email }}</dd>
+      <dt>Member since</dt><dd>{{ current_user.created_at.strftime('%d %B %Y') if current_user.created_at }}</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}

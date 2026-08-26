@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block page_id %}entry-form{% endblock %}
+{% block title %}Edit log entry &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1 data-testid="entry-form-heading">Edit log entry</h1>
+    <p>{{ entry.food.name }} &middot; {{ entry.food.serving_description }} = {{ entry.food.serving_size_g | num }} g</p>
+  </div>
+  <a class="btn btn--secondary btn--sm" href="{{ url_for('pages.dashboard', date=entry.log_date.isoformat()) }}">Back to dashboard</a>
+</div>
+
+{% if errors %}
+  <div class="alert alert--error" data-testid="entry-form-errors">
+    <span class="alert__icon" aria-hidden="true">!</span>
+    <span>{{ errors.values() | list | first }}</span>
+  </div>
+{% endif %}
+
+<section class="card">
+  <form method="post" data-testid="edit-entry-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+    <div class="form-grid">
+      <label class="field">
+        <span class="field__label" for="meal_type">Meal</span>
+        <select id="meal_type" name="meal_type" data-testid="edit-meal">
+          {% for meal in meal_types %}
+            <option value="{{ meal }}" {% if entry.meal_type == meal %}selected{% endif %}>{{ MEAL_LABELS[meal] }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.meal_type %}<span class="field__error">{{ errors.meal_type }}</span>{% endif %}
+      </label>
+
+      <label class="field">
+        <span class="field__label" for="quantity">Quantity</span>
+        <input type="number" id="quantity" name="quantity" step="0.1" min="0.1" value="{{ entry.quantity }}"
+               required data-testid="edit-quantity" {% if errors.quantity %}aria-invalid="true"{% endif %}>
+        {% if errors.quantity %}<span class="field__error" data-testid="error-quantity">{{ errors.quantity }}</span>{% endif %}
+      </label>
+
+      <label class="field">
+        <span class="field__label" for="unit">Unit</span>
+        <select id="unit" name="unit" data-testid="edit-unit">
+          <option value="serving" {% if entry.unit == 'serving' %}selected{% endif %}>servings</option>
+          <option value="g" {% if entry.unit == 'g' %}selected{% endif %}>grams</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field__label" for="log_date">Date</span>
+        <input type="date" id="log_date" name="log_date" value="{{ entry.log_date.isoformat() }}"
+               max="{{ today_iso }}" data-testid="edit-date">
+        {% if errors.log_date %}<span class="field__error" data-testid="error-log-date">{{ errors.log_date }}</span>{% endif %}
+      </label>
+
+      <label class="field">
+        <span class="field__label" for="note">Note (optional)</span>
+        <input type="text" id="note" name="note" maxlength="200" value="{{ entry.note or '' }}" data-testid="edit-note">
+      </label>
+    </div>
+
+    <div class="preview-box" data-testid="entry-current-nutrition">
+      <strong>Currently logged as</strong>
+      <div class="preview-box__grid">
+        {% for key in ['calories', 'carbs_g', 'protein_g', 'fat_g', 'sugar_g', 'fiber_g', 'sodium_mg'] %}
+          <div class="preview-box__item">
+            <span>{{ NUTRIENT_LABELS[key] }}</span>
+            {{ entry.nutrition[key] | num }} {{ NUTRIENT_UNITS[key] }}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top: var(--space-4)">
+      <button type="submit" class="btn" data-testid="save-entry">Save changes</button>
+      <a class="btn btn--secondary" href="{{ url_for('pages.dashboard', date=entry.log_date.isoformat()) }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

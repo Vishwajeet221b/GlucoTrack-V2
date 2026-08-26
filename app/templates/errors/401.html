@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block page_id %}error-401{% endblock %}
+{% block title %}401 &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card error-card" data-testid="error-page" data-status="401">
+  <p class="error-card__code">ERROR 401</p>
+  <h1 data-testid="error-heading">You need to sign in</h1>
+  <p class="error-card__message" data-testid="error-message">{{ message | default("This page is part of your private food log.") }}</p>
+  <div class="btn-row error-card__actions">
+    <a class="btn" href="{{ url_for('pages.dashboard') if current_user.is_authenticated else url_for('pages.landing') }}">Go to your dashboard</a>
+    <a class="btn btn--secondary" href="{{ url_for('pages.foods') if current_user.is_authenticated else url_for('auth.login') }}">Browse foods</a>
+  </div>
+</section>
+{% endblock %}

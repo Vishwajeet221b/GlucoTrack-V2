@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block page_id %}landing{% endblock %}
+{% block title %}{{ app_name }} &mdash; {{ app_tagline }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <span class="hero__eyebrow">
+    <span class="hero__eyebrow-dot" aria-hidden="true"></span>
+    Carbohydrate-aware meal tracking
+  </span>
+  <h1 data-testid="landing-heading">Know exactly where your carbohydrates went today</h1>
+  <p>
+    GlucoTrack logs what you eat, adds it up per serving, and shows one number that matters most
+    for carbohydrate-aware eating: how much of your daily carbohydrate budget you have used.
+  </p>
+  <div class="btn-row" style="justify-content:center">
+    <a class="btn" href="{{ url_for('auth.register') }}" data-testid="hero-register">Create a free account</a>
+    <a class="btn btn--secondary" href="{{ url_for('auth.login') }}" data-testid="hero-login">Sign in</a>
+  </div>
+  <p class="card__hint" style="margin-top: var(--space-4)">
+    {{ library_size }} foods already in the local database, including Indian staples and everyday dishes.
+  </p>
+</section>
+
+<div class="grid grid--3">
+  <div class="feature">
+    <h3>Daily carbohydrate budget</h3>
+    <p>Target, consumed, percentage used and how much is left &mdash; on one gauge, with a clear status band.</p>
+  </div>
+  <div class="feature">
+    <h3>Meal Balance Score</h3>
+    <p>A transparent 0&ndash;100 score built from five published rules on protein, fibre, carbohydrate share, sugar and sodium. No black box.</p>
+  </div>
+  <div class="feature">
+    <h3>Breakfast, lunch, dinner, snacks</h3>
+    <p>Log by meal, in grams or servings. Every value is derived from a per-100 g basis, so portions are always consistent.</p>
+  </div>
+  <div class="feature">
+    <h3>Local food database</h3>
+    <p>Built from USDA SR28 and the Indian Food Composition Tables 2017. The app never calls an external nutrition API.</p>
+  </div>
+  <div class="feature">
+    <h3>Your own foods</h3>
+    <p>Add custom foods with per-100 g values. Validation catches impossible numbers before they reach your log.</p>
+  </div>
+  <div class="feature">
+    <h3>Seven-day progress</h3>
+    <p>Charts and a matching table for carbohydrate, macronutrients and daily averages against your goals.</p>
+  </div>
+</div>
+
+<section class="card" style="margin-top: var(--space-5)">
+  <h2>Not medical advice</h2>
+  <p class="card__hint" style="margin:0">
+    GlucoTrack is a food-logging and nutrition-arithmetic tool built as a software verification and
+    testing coursework project. It does not diagnose, treat or manage any medical condition, and it is
+    not a substitute for advice from a doctor or a registered dietitian.
+  </p>
+</section>
+{% endblock %}

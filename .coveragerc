@@ -1,0 +1,27 @@
+# Coverage configuration.
+#
+# The default target is the application package. The dataset build tools under
+# data/ are a separate, build-time deliverable with their own tests; measure
+# them explicitly with:
+#     pytest --cov=data tests/unit/test_dataset_readers.py
+
+[run]
+source = app
+branch = True
+omit =
+    */__pycache__/*
+    */site-packages/*
+
+[report]
+precision = 1
+show_missing = True
+skip_covered = True
+exclude_lines =
+    pragma: no cover
+    if TYPE_CHECKING:
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    def __repr__
+
+[html]
+directory = reports/coverage

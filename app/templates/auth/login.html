@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block page_id %}login{% endblock %}
+{% block title %}Sign in &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <section class="card">
+    <h1 data-testid="login-heading">Sign in</h1>
+    <p class="card__hint">Welcome back. Your log is private to your account.</p>
+
+    {% if errors.get('__all__') %}
+      <div class="alert alert--error" data-testid="login-error">
+        <span class="alert__icon" aria-hidden="true">!</span>
+        <span>{{ errors['__all__'] }}</span>
+      </div>
+    {% endif %}
+
+    <form method="post" data-testid="login-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+      <label class="field">
+        <span class="field__label" for="email">Email address</span>
+        <input type="email" id="email" name="email" value="{{ form.email }}" autocomplete="email"
+               required data-testid="login-email" {% if errors.email %}aria-invalid="true"{% endif %}>
+        {% if errors.email %}<span class="field__error" data-testid="error-email">{{ errors.email }}</span>{% endif %}
+      </label>
+
+      <label class="field">
+        <span class="field__label" for="password">Password</span>
+        <input type="password" id="password" name="password" autocomplete="current-password"
+               required data-testid="login-password" {% if errors.password %}aria-invalid="true"{% endif %}>
+        {% if errors.password %}<span class="field__error" data-testid="error-password">{{ errors.password }}</span>{% endif %}
+      </label>
+
+      <label class="field" style="display:flex; align-items:center; gap:8px">
+        <input type="checkbox" name="remember" value="1" style="width:auto; min-height:auto" data-testid="login-remember">
+        <span>Keep me signed in on this device</span>
+      </label>
+
+      <button type="submit" class="btn btn--block" data-testid="login-submit">Sign in</button>
+    </form>
+
+    <p class="auth-shell__foot">
+      No account yet? <a href="{{ url_for('auth.register') }}" data-testid="link-register">Create one</a>.
+    </p>
+  </section>
+</div>
+{% endblock %}

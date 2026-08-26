@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block page_id %}food-form{% endblock %}
+{% block title %}{% if food %}Edit {{ food.name }}{% else %}New custom food{% endif %} &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1 data-testid="food-form-heading">{% if food %}Edit custom food{% else %}Create a custom food{% endif %}</h1>
+    <p>Enter values <strong>per 100 g</strong>, the same basis every food in the database uses. Per-serving values are calculated for you.</p>
+  </div>
+  <a class="btn btn--secondary btn--sm" href="{{ url_for('pages.foods', scope='custom') }}">Back to my foods</a>
+</div>
+
+{% if errors %}
+  <div class="alert alert--error" data-testid="form-error-summary">
+    <span class="alert__icon" aria-hidden="true">!</span>
+    <span>Please correct {{ errors | length }} field{{ '' if errors | length == 1 else 's' }} below.</span>
+  </div>
+{% endif %}
+
+<section class="card">
+  <form method="post" data-testid="custom-food-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+
+    <div class="form-grid">
+      <label class="field">
+        <span class="field__label" for="name">Food name</span>
+        <input type="text" id="name" name="name" value="{{ form.name or '' }}" required maxlength="80"
+               data-testid="field-name" {% if errors.name %}aria-invalid="true"{% endif %}>
+        {% if errors.name %}<span class="field__error" data-testid="error-name">{{ errors.name }}</span>{% endif %}
+      </label>
+
+      <label class="field">
+        <span class="field__label" for="category">Category</span>
+        <select id="category" name="category" data-testid="field-category">
+          {% for category in FOOD_CATEGORIES %}
+            <option value="{{ category }}" {% if form.category == category %}selected{% endif %}>{{ category }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.category %}<span class="field__error">{{ errors.category }}</span>{% endif %}
+      </label>
+
+      <label class="field">
+        <span class="field__label" for="serving_description">Serving description</span>
+        <input type="text" id="serving_description" name="serving_description" maxlength="60"
+               value="{{ form.serving_description or '' }}" placeholder="1 katori, 1 slice, 1 cup…"
+               data-testid="field-serving-description">
+        {% if errors.serving_description %}<span class="field__error">{{ errors.serving_description }}</span>{% endif %}
+      </label>
+
+      <label class="field">
+        <span class="field__label" for="serving_size_g">Serving size in grams</span>
+        <input type="number" id="serving_size_g" name="serving_size_g" step="0.1" min="0.1" max="2000"
+               value="{{ form.serving_size_g or '' }}" required data-testid="field-serving-size"
+               {% if errors.serving_size_g %}aria-invalid="true"{% endif %}>
+        <span class="field__hint">Between 0.1 g and 2000 g.</span>
+        {% if errors.serving_size_g %}<span class="field__error" data-testid="error-serving-size">{{ errors.serving_size_g }}</span>{% endif %}
+      </label>
+    </div>
+
+    <h3 style="margin-top: var(--space-5)">Nutrition per 100 g</h3>
+    <div class="form-grid">
+      {% set nutrient_fields = [
+        ('calories', 'Calories (kcal)', '0 – 900'),
+        ('carbs_g', 'Carbohydrate (g)', '0 – 100'),
+        ('protein_g', 'Protein (g)', '0 – 100'),
+        ('fat_g', 'Fat (g)', '0 – 100'),
+        ('sugar_g', 'Sugar (g)', '0 – 100, not more than carbohydrate'),
+        ('fiber_g', 'Fibre (g)', '0 – 100, not more than carbohydrate'),
+        ('sodium_mg', 'Sodium (mg)', '0 – 40000')
+      ] %}
+      {% for key, label, hint in nutrient_fields %}
+        <label class="field">
+          <span class="field__label" for="{{ key }}">{{ label }}</span>
+          <input type="number" id="{{ key }}" name="{{ key }}" step="0.01" min="0"
+                 value="{{ form[key] if form[key] not in (None, '') else '' }}" required
+                 data-testid="field-{{ key }}" {% if errors[key] %}aria-invalid="true"{% endif %}>
+          <span class="field__hint">{{ hint }}</span>
+          {% if errors[key] %}<span class="field__error" data-testid="error-{{ key }}">{{ errors[key] }}</span>{% endif %}
+        </label>
+      {% endfor %}
+    </div>
+
+    <div class="btn-row" style="margin-top: var(--space-4)">
+      <button type="submit" class="btn" data-testid="save-food">{% if food %}Save changes{% else %}Create food{% endif %}</button>
+      <a class="btn btn--secondary" href="{{ url_for('pages.foods', scope='custom') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
